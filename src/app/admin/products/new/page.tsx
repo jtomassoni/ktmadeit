@@ -1,0 +1,18 @@
+import { requireAdmin } from "@/lib/auth/session";
+import { ProductEditor } from "@/components/admin/product-editor";
+import { db } from "@/db";
+import { categories, makers } from "@/db/schema";
+
+export default async function NewProductPage() {
+  await requireAdmin();
+  const [categoryRows, makerRows] = await Promise.all([
+    db.select().from(categories),
+    db.select().from(makers),
+  ]);
+  return (
+    <div className="mx-auto max-w-xl px-4 py-8">
+      <h1 className="font-heading text-4xl">Add product</h1>
+      <ProductEditor categories={categoryRows} makers={makerRows} />
+    </div>
+  );
+}
