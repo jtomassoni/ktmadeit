@@ -1,13 +1,26 @@
-import Link from "next/link";
+import { CartProvider } from "@/components/storefront/cart-provider";
+import { StorefrontFooter } from "@/components/storefront/footer";
+import { StorefrontHeader } from "@/components/storefront/header";
+import { NotFoundPanel } from "@/components/storefront/not-found-panel";
+import { getBusinessSettings } from "@/lib/settings";
 
-export default function NotFound() {
+export const metadata = {
+  title: "Page not found",
+};
+
+export default async function NotFound() {
+  const settings = await getBusinessSettings();
+
   return (
-    <div className="mx-auto max-w-xl px-4 py-24 text-center">
-      <h1 className="font-heading text-4xl">Page not found</h1>
-      <p className="mt-4">That page isn&apos;t here. The shop still is.</p>
-      <Link href="/" className="mt-6 inline-block underline">
-        Back home
-      </Link>
-    </div>
+    <CartProvider>
+      <StorefrontHeader
+        announcement={settings.homepage.announcement}
+        mode={settings.mode}
+      />
+      <main className="flex-1">
+        <NotFoundPanel />
+      </main>
+      <StorefrontFooter />
+    </CartProvider>
   );
 }

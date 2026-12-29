@@ -14,14 +14,29 @@ const links = [
   { href: "/about", label: "Our Story" },
 ];
 
-export function StorefrontHeader({ announcement }: { announcement?: string }) {
+export function StorefrontHeader({
+  announcement,
+  mode,
+}: {
+  announcement?: string;
+  mode?: string;
+}) {
   const { count } = useCart();
   const [open, setOpen] = useState(false);
+  const underConstruction =
+    mode === "PRELAUNCH"
+      ? "This shop is still under construction. You can look around, but ordering is not open yet."
+      : "";
 
   return (
     <header className="border-b border-forest/10 bg-cream">
-      {announcement ? (
+      {underConstruction ? (
         <p className="bg-forest px-4 py-2 text-center text-sm text-cream">
+          {underConstruction}
+        </p>
+      ) : null}
+      {announcement ? (
+        <p className="bg-terracotta px-4 py-2 text-center text-sm text-white">
           {announcement}
         </p>
       ) : null}

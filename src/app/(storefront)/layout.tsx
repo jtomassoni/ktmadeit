@@ -12,7 +12,10 @@ export default async function StorefrontLayout({
 
   return (
     <CartProvider>
-      <StorefrontHeader announcement={settings.homepage.announcement} />
+      <StorefrontHeader
+        announcement={settings.homepage.announcement}
+        mode={settings.mode}
+      />
       <main className="flex-1">{children}</main>
       <StorefrontFooter />
     </CartProvider>
