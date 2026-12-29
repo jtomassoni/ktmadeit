@@ -4,7 +4,7 @@ import type { NextRequest } from "next/server";
 const PUBLIC_FILE = /\.[^/]+$/;
 
 export function proxy(request: NextRequest) {
-  if (process.env.COMING_SOON === "false") {
+  if (process.env.COMING_SOON !== "true") {
     return NextResponse.next();
   }
 
