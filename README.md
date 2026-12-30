@@ -2,7 +2,7 @@
 
 Who made that? Katie Did.
 
-This is the ecommerce site for a small Denver shop selling homemade cookies and handmade wooden goods.
+This is the ecommerce site for a small Denver shop selling homemade cookies.
 
 ## What pnpm is
 

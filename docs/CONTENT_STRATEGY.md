@@ -7,7 +7,6 @@ Five clusters:
 1. Denver cookies and delivery
 2. Baking and cookie storage
 3. Denver craft fairs and local shopping
-4. Handmade woodworking
-5. Seasonal gifts and entertaining
+4. Seasonal gifts and entertaining
 
 The starter calendar lives in `content/briefs/editorial-calendar.json`. Generate full articles only when there is original information to include. Publish approved launch articles at least seven days apart, then one approved article every 28 days.

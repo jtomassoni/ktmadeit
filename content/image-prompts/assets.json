@@ -43,20 +43,6 @@
       "prompt": "Using authentic photographs of Katie's cookies as the product reference, create a close editorial crop of the actual cookies on a neutral surface. Preserve shape, color, thickness, toppings, and texture. Soft daylight, realistic contact shadows, no extra cookies or decorative ingredients."
     },
     {
-      "id": "category-woodshop",
-      "name": "Woodworking category",
-      "location": "Homepage and woodworking category",
-      "path": "public/images/categories/category-woodshop.webp",
-      "filename": "category-woodshop.webp",
-      "width": 1800,
-      "height": 1200,
-      "aspectRatio": "3:2",
-      "priority": "high",
-      "sourceType": "STOCK_OK",
-      "alt": "Hardwood and hand tools on a workbench",
-      "prompt": "Create a realistic editorial photograph of an authentic workbench with hardwood and hand tools in natural window light. Neutral white balance, restrained color, no generated lettering, no luxury-stock look, no identifiable people."
-    },
-    {
       "id": "product-main-template",
       "name": "Standard product listing template",
       "location": "Product pages",
@@ -68,7 +54,7 @@
       "priority": "high",
       "sourceType": "REFERENCE_REQUIRED",
       "alt": "Product photograph on a clean neutral background",
-      "prompt": "Using the uploaded photograph of the actual product as the authoritative reference, create a clean square product photograph on a neutral cream or white background. Show the complete product silhouette. Preserve actual color, grain, shape, and proportions. No props, lettering, or invented details."
+      "prompt": "Using the uploaded photograph of the actual product as the authoritative reference, create a clean square product photograph on a neutral cream or white background. Show the complete product silhouette. Preserve actual color, shape, and proportions. No props, lettering, or invented details."
     },
     {
       "id": "lifestyle-cookies",
@@ -99,48 +85,6 @@
       "prompt": "Do not generate this image. Use a real close-up photograph of the actual cookie interior and surface texture."
     },
     {
-      "id": "lifestyle-spatula",
-      "name": "Wooden spatula lifestyle photograph",
-      "location": "Spatula product pages",
-      "path": "public/images/editorial/lifestyle-spatula.webp",
-      "filename": "lifestyle-spatula.webp",
-      "width": 1440,
-      "height": 1800,
-      "aspectRatio": "4:5",
-      "priority": "medium",
-      "sourceType": "REFERENCE_REQUIRED",
-      "alt": "Wooden spatula in a kitchen setting",
-      "prompt": "Using authentic photographs of James's wooden spatula as reference, create a vertical lifestyle photograph that preserves the actual wood grain, shape, and proportions. Natural kitchen light, no invented construction details."
-    },
-    {
-      "id": "lifestyle-phone-stand",
-      "name": "Wooden phone stand",
-      "location": "Phone stand product pages",
-      "path": "public/images/editorial/lifestyle-phone-stand.webp",
-      "filename": "lifestyle-phone-stand.webp",
-      "width": 1440,
-      "height": 1800,
-      "aspectRatio": "4:5",
-      "priority": "medium",
-      "sourceType": "REFERENCE_REQUIRED",
-      "alt": "Wooden phone stand on a counter",
-      "prompt": "Using authentic photographs of the wooden phone stand as reference, create a vertical lifestyle photograph that preserves construction, groove, grain, and proportions. Do not invent device compatibility details."
-    },
-    {
-      "id": "lifestyle-tablet-stand",
-      "name": "Wooden tablet recipe stand",
-      "location": "Tablet stand product pages",
-      "path": "public/images/editorial/lifestyle-tablet-stand.webp",
-      "filename": "lifestyle-tablet-stand.webp",
-      "width": 1800,
-      "height": 1200,
-      "aspectRatio": "3:2",
-      "priority": "medium",
-      "sourceType": "REFERENCE_REQUIRED",
-      "alt": "Wooden tablet stand on a kitchen counter",
-      "prompt": "Using authentic photographs of the wooden tablet stand as reference, create a horizontal lifestyle photograph that preserves dimensions, groove, and contact points. No generated lettering."
-    },
-    {
       "id": "product-clean-template",
       "name": "Product background replacement",
       "location": "Product gallery",
@@ -169,20 +113,6 @@
       "prompt": "Create a realistic editorial photograph of a simple parchment-lined baking tray in natural window light. No people, no lettering, no fake steam, no exaggerated props."
     },
     {
-      "id": "editorial-grain",
-      "name": "Woodworking process",
-      "location": "Editorial pages",
-      "path": "public/images/editorial/editorial-grain.webp",
-      "filename": "editorial-grain.webp",
-      "width": 1800,
-      "height": 1200,
-      "aspectRatio": "3:2",
-      "priority": "medium",
-      "sourceType": "STOCK_OK",
-      "alt": "Hardwood grain and a sanding block",
-      "prompt": "Create a realistic close photograph of natural hardwood grain and a sanding block on a workbench. Soft daylight, authentic texture, no lettering."
-    },
-    {
       "id": "journal-party-cookies",
       "name": "Cookie party planning",
       "location": "Party cookie article",
@@ -195,20 +125,6 @@
       "sourceType": "STOCK_OK",
       "alt": "Dessert plates on a table",
       "prompt": "Create a stock-friendly editorial photograph of dessert plates on a simple table. Do not imply an exact cookie quantity. No people, no lettering."
-    },
-    {
-      "id": "journal-stand-fit",
-      "name": "Tablet stand measurement",
-      "location": "Recipe stand article",
-      "path": "public/images/editorial/journal-stand-fit.webp",
-      "filename": "journal-stand-fit.webp",
-      "width": 1800,
-      "height": 1200,
-      "aspectRatio": "3:2",
-      "priority": "medium",
-      "sourceType": "REAL_PHOTO_ONLY",
-      "alt": "Device measurement against a wooden stand",
-      "prompt": "Do not generate this image. Use a real photograph that preserves physical dimensions and contact points."
     },
     {
       "id": "editorial-market",
@@ -265,20 +181,6 @@
       "sourceType": "STOCK_OK",
       "alt": "Simple baking scene",
       "prompt": "Create a general bakery fallback photograph with natural light and restrained styling. No people or lettering."
-    },
-    {
-      "id": "fallback-woodworking",
-      "name": "General woodworking article fallback",
-      "location": "Blog fallback",
-      "path": "public/images/editorial/fallback-woodworking.webp",
-      "filename": "fallback-woodworking.webp",
-      "width": 1800,
-      "height": 1200,
-      "aspectRatio": "3:2",
-      "priority": "low",
-      "sourceType": "STOCK_OK",
-      "alt": "Simple woodworking scene",
-      "prompt": "Create a general woodworking fallback photograph with hardwood and natural light. No people or lettering."
     },
     {
       "id": "social-square-template",

@@ -4,7 +4,7 @@ import { db } from "@/db";
 import { categories, makers, products } from "@/db/schema";
 import { ProductEditor } from "@/components/admin/product-editor";
 import { requireAdmin } from "@/lib/auth/session";
-import { ensureShopFoundation } from "@/lib/products/queries";
+import { COOKIE_CATEGORY_SLUG, ensureShopFoundation } from "@/lib/products/queries";
 
 export default async function EditProductPage({
   params,
@@ -15,11 +15,12 @@ export default async function EditProductPage({
   await ensureShopFoundation();
   const { id } = await params;
   const [product] = await db.select().from(products).where(eq(products.id, id)).limit(1);
-  if (!product) notFound();
+  if (!product || product.status === "ARCHIVED") notFound();
   const [categoryRows, makerRows] = await Promise.all([
-    db.select().from(categories),
+    db.select().from(categories).where(eq(categories.slug, COOKIE_CATEGORY_SLUG)),
     db.select().from(makers),
   ]);
+  if (!categoryRows.some((category) => category.id === product.categoryId)) notFound();
 
   return (
     <div className="mx-auto max-w-xl px-4 py-8">

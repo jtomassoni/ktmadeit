@@ -4,7 +4,7 @@ Paste the opening prompt into a new ChatGPT conversation, then upload reference 
 
 ## Master ChatGPT photography instructions
 
-Inspect any uploaded reference photographs first. Identify visible product characteristics and decide which photograph represents each product. Preserve the actual product appearance, including shape, color, thickness, toppings, texture, wood grain, construction, proportions, quantity, and packaging. Maintain a consistent editorial direction: soft natural daylight, neutral white balance, cream textiles, natural wood, muted forest green and terracotta accents, realistic contact shadows, and believable domestic or workshop settings. Generate one photograph at a time. Do not invent features hidden from view. If a required reference photograph is missing, say so and stop. Never create fictional photographs of Katie, James, customers, or craft fair attendance. Never imply that a generated kitchen or shop is the business's actual production facility.
+Inspect any uploaded reference photographs first. Identify visible product characteristics and decide which photograph represents each product. Preserve the actual product appearance, including shape, color, thickness, toppings, texture, proportions, quantity, and packaging. Maintain a consistent editorial direction: soft natural daylight, neutral white balance, cream textiles, natural wood, muted forest green and terracotta accents, realistic contact shadows, and believable domestic settings. Generate one photograph at a time. Do not invent features hidden from view. If a required reference photograph is missing, say so and stop. Never create fictional photographs of Katie, James, customers, or craft fair attendance. Never imply that a generated kitchen is the business's actual production facility.
 
 ## Individual prompts
 
@@ -41,17 +41,6 @@ Using the uploaded photographs of Katie's actual cookies as the authoritative pr
 
 Using authentic photographs of Katie's cookies as the product reference, create a close editorial crop of the actual cookies on a neutral surface. Preserve shape, color, thickness, toppings, and texture. Soft daylight, realistic contact shadows, no extra cookies or decorative ingredients.
 
-### Woodworking category
-
-- ID: category-woodshop
-- File: category-woodshop.webp
-- Path: public/images/categories/category-woodshop.webp
-- Size: 1800x1200
-- Source: STOCK_OK
-- Alt: Hardwood and hand tools on a workbench
-
-Create a realistic editorial photograph of an authentic workbench with hardwood and hand tools in natural window light. Neutral white balance, restrained color, no generated lettering, no luxury-stock look, no identifiable people.
-
 ### Standard product listing template
 
 - ID: product-main-template
@@ -61,7 +50,7 @@ Create a realistic editorial photograph of an authentic workbench with hardwood 
 - Source: REFERENCE_REQUIRED
 - Alt: Product photograph on a clean neutral background
 
-Using the uploaded photograph of the actual product as the authoritative reference, create a clean square product photograph on a neutral cream or white background. Show the complete product silhouette. Preserve actual color, grain, shape, and proportions. No props, lettering, or invented details.
+Using the uploaded photograph of the actual product as the authoritative reference, create a clean square product photograph on a neutral cream or white background. Show the complete product silhouette. Preserve actual color, shape, and proportions. No props, lettering, or invented details.
 
 ### Cookie lifestyle photograph
 
@@ -85,39 +74,6 @@ Using authentic cookie photographs as reference, create a vertical lifestyle pho
 
 Do not generate this image. Use a real close-up photograph of the actual cookie interior and surface texture.
 
-### Wooden spatula lifestyle photograph
-
-- ID: lifestyle-spatula
-- File: lifestyle-spatula.webp
-- Path: public/images/editorial/lifestyle-spatula.webp
-- Size: 1440x1800
-- Source: REFERENCE_REQUIRED
-- Alt: Wooden spatula in a kitchen setting
-
-Using authentic photographs of James's wooden spatula as reference, create a vertical lifestyle photograph that preserves the actual wood grain, shape, and proportions. Natural kitchen light, no invented construction details.
-
-### Wooden phone stand
-
-- ID: lifestyle-phone-stand
-- File: lifestyle-phone-stand.webp
-- Path: public/images/editorial/lifestyle-phone-stand.webp
-- Size: 1440x1800
-- Source: REFERENCE_REQUIRED
-- Alt: Wooden phone stand on a counter
-
-Using authentic photographs of the wooden phone stand as reference, create a vertical lifestyle photograph that preserves construction, groove, grain, and proportions. Do not invent device compatibility details.
-
-### Wooden tablet recipe stand
-
-- ID: lifestyle-tablet-stand
-- File: lifestyle-tablet-stand.webp
-- Path: public/images/editorial/lifestyle-tablet-stand.webp
-- Size: 1800x1200
-- Source: REFERENCE_REQUIRED
-- Alt: Wooden tablet stand on a kitchen counter
-
-Using authentic photographs of the wooden tablet stand as reference, create a horizontal lifestyle photograph that preserves dimensions, groove, and contact points. No generated lettering.
-
 ### Product background replacement
 
 - ID: product-clean-template
@@ -140,17 +96,6 @@ Using the authentic product photograph, replace only the background with a clean
 
 Create a realistic editorial photograph of a simple parchment-lined baking tray in natural window light. No people, no lettering, no fake steam, no exaggerated props.
 
-### Woodworking process
-
-- ID: editorial-grain
-- File: editorial-grain.webp
-- Path: public/images/editorial/editorial-grain.webp
-- Size: 1800x1200
-- Source: STOCK_OK
-- Alt: Hardwood grain and a sanding block
-
-Create a realistic close photograph of natural hardwood grain and a sanding block on a workbench. Soft daylight, authentic texture, no lettering.
-
 ### Cookie party planning
 
 - ID: journal-party-cookies
@@ -161,17 +106,6 @@ Create a realistic close photograph of natural hardwood grain and a sanding bloc
 - Alt: Dessert plates on a table
 
 Create a stock-friendly editorial photograph of dessert plates on a simple table. Do not imply an exact cookie quantity. No people, no lettering.
-
-### Tablet stand measurement
-
-- ID: journal-stand-fit
-- File: journal-stand-fit.webp
-- Path: public/images/editorial/journal-stand-fit.webp
-- Size: 1800x1200
-- Source: REAL_PHOTO_ONLY
-- Alt: Device measurement against a wooden stand
-
-Do not generate this image. Use a real photograph that preserves physical dimensions and contact points.
 
 ### Denver market atmosphere
 
@@ -216,17 +150,6 @@ Create a subtle wide editorial composition with generous empty space for text. N
 - Alt: Simple baking scene
 
 Create a general bakery fallback photograph with natural light and restrained styling. No people or lettering.
-
-### General woodworking article fallback
-
-- ID: fallback-woodworking
-- File: fallback-woodworking.webp
-- Path: public/images/editorial/fallback-woodworking.webp
-- Size: 1800x1200
-- Source: STOCK_OK
-- Alt: Simple woodworking scene
-
-Create a general woodworking fallback photograph with hardwood and natural light. No people or lettering.
 
 ### Square product social composition
 
@@ -277,7 +200,6 @@ CODE_GENERATED by src/app/opengraph-image.tsx with typography and brand colors. 
 - Katie's portrait: real photograph only
 - James's portrait: real photograph only
 - Katie preparing cookies: real photograph only
-- James working in the woodshop: real photograph only
 - Actual craft fair booth: real photograph only
 - Actual packaging: real photograph only
 - Actual product quantity: real photograph only
@@ -285,5 +207,5 @@ CODE_GENERATED by src/app/opengraph-image.tsx with typography and brand colors. 
 
 ## Stock photography notes
 
-Search terms: editorial bakery counter morning light; hardwood workbench hand tools; parchment baking tray; outdoor market canvas tents; kraft paper gift wrap.
+Search terms: editorial bakery counter morning light; parchment baking tray; outdoor market canvas tents; kraft paper gift wrap.
 Record photographer, source URL, license, download date, and commercial usage permissions. Do not download arbitrary search-result images.

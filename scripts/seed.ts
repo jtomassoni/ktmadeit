@@ -17,6 +17,7 @@ import {
 } from "../src/db/schema";
 import { eq, inArray } from "drizzle-orm";
 import { setSetting, DEFAULT_SETTINGS } from "../src/lib/settings";
+import { retireWoodshopCatalog } from "../src/lib/products/queries";
 
 async function seed() {
   if (process.env.NODE_ENV === "production") {
@@ -38,16 +39,16 @@ async function seed() {
       id: "maker_katie",
       name: "Katie",
       slug: "katie",
-      role: "Founder, baker, and woodworker",
-      bio: "Katie bakes the cookies and makes the wooden goods.",
+      role: "Founder and baker",
+      bio: "Katie bakes the cookies.",
     },
   ]).onConflictDoNothing();
 
   await db
     .update(makers)
     .set({
-      role: "Founder, baker, and woodworker",
-      bio: "Katie bakes the cookies and makes the wooden goods.",
+      role: "Founder and baker",
+      bio: "Katie bakes the cookies.",
       updatedAt: new Date(),
     })
     .where(eq(makers.id, "maker_katie"));
@@ -60,14 +61,6 @@ async function seed() {
       description: "Fresh cookies for local Denver delivery.",
       fulfillmentDefault: "LOCAL_DELIVERY",
       sortOrder: 1,
-    },
-    {
-      id: "cat_wood",
-      name: "Handmade Goods",
-      slug: "woodworking",
-      description: "Wooden kitchen goods made in Denver.",
-      fulfillmentDefault: "SHIPPING",
-      sortOrder: 2,
     },
   ]).onConflictDoNothing();
 
@@ -192,42 +185,7 @@ async function seed() {
     }).onConflictDoNothing();
   }
 
-  const woodProducts = [
-    ["prd_spat_1", "Everyday spatula", "everyday-spatula", "WD-SPAT1", 2800],
-    ["prd_spat_2", "Wide spatula", "wide-spatula", "WD-SPAT2", 3200],
-    ["prd_phone_1", "Phone stand", "phone-stand", "WD-PHONE1", 3600],
-    ["prd_phone_2", "Angled phone stand", "angled-phone-stand", "WD-PHONE2", 3800],
-    ["prd_tab_1", "Tablet recipe stand", "tablet-recipe-stand", "WD-TAB1", 5400],
-    ["prd_tab_2", "Wide tablet stand", "wide-tablet-stand", "WD-TAB2", 5800],
-  ] as const;
-
-  for (const [id, name, slug, sku, price] of woodProducts) {
-    await db.insert(products).values({
-      id,
-      name,
-      slug,
-      sku,
-      shortDescription: "Development sample woodworking listing. Dimensions to be confirmed.",
-      fullDescription: "This is demonstration data for local development.",
-      makerId: "maker_katie",
-      categoryId: "cat_wood",
-      priceCents: price,
-      inventoryQuantity: 8,
-      featured: id === "prd_spat_1" || id === "prd_tab_1",
-      status: "PUBLISHED",
-      fulfillmentTypes: ["SHIPPING", "MARKET"],
-      publishedAt: new Date(),
-      attributes: {
-        woodSpecies: "To be confirmed",
-        dimensions: "To be confirmed",
-      },
-    }).onConflictDoNothing();
-  }
-
-  await db
-    .update(products)
-    .set({ makerId: "maker_katie", updatedAt: new Date() })
-    .where(eq(products.categoryId, "cat_wood"));
+  await retireWoodshopCatalog();
 
   await db
     .update(makers)
@@ -239,7 +197,7 @@ async function seed() {
       id: "author_katie",
       name: "Katie",
       slug: "katie",
-      bio: "Founder, baker, and woodworker.",
+      bio: "Founder and baker.",
     },
     {
       id: "author_katie_did",
@@ -253,15 +211,10 @@ async function seed() {
   await db
     .update(authors)
     .set({
-      bio: "Founder, baker, and woodworker.",
+      bio: "Founder and baker.",
       updatedAt: new Date(),
     })
     .where(eq(authors.id, "author_katie"));
-
-  await db
-    .update(blogPosts)
-    .set({ authorId: "author_katie", updatedAt: new Date() })
-    .where(eq(blogPosts.id, "post_stand"));
 
   await db
     .update(blogPosts)
@@ -273,7 +226,6 @@ async function seed() {
   await db.insert(blogTopics).values([
     { id: "topic_denver", name: "Denver cookies and delivery", slug: "denver-cookies" },
     { id: "topic_baking", name: "Baking and cookie storage", slug: "baking" },
-    { id: "topic_wood", name: "Handmade woodworking", slug: "woodworking" },
   ]).onConflictDoNothing();
 
   await db.insert(blogPosts).values([
@@ -299,18 +251,17 @@ async function seed() {
       status: "PENDING_REVIEW",
       importKey: "how-many-cookies-for-a-party",
     },
-    {
-      id: "post_stand",
-      title: "Will your phone or iPad fit a wooden recipe stand?",
-      slug: "measure-phone-ipad-wooden-recipe-stand",
-      excerpt: "How to measure a device with its case.",
-      content: "<p>Measure the device with the case on, then compare that thickness to the stand groove.</p>",
-      authorId: "author_katie",
-      topicId: "topic_wood",
-      status: "PENDING_REVIEW",
-      importKey: "measure-phone-ipad-wooden-recipe-stand",
-    },
   ]).onConflictDoNothing();
+
+  await db
+    .update(blogPosts)
+    .set({
+      excerpt: "The short story behind the name.",
+      content:
+        "<p>Who made those cookies?</p><p>Katie did.</p><p>That's the whole story behind the name.</p><p>Katie bakes cookies in Denver. The shop is small, local, and still getting started.</p><p>Cookies are for local delivery in eligible Denver metro areas. Market dates will be posted once they are confirmed.</p>",
+      updatedAt: new Date(),
+    })
+    .where(eq(blogPosts.id, "post_meet"));
 
   const now = Date.now();
   await db.insert(markets).values([

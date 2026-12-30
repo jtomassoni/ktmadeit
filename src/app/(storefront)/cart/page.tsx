@@ -42,7 +42,7 @@ export default function CartPage() {
       <h1 className="font-heading text-4xl">Cart</h1>
       {!cart.items.length ? (
         <p className="mt-6">
-          Your cart is empty. <Link href="/shop">Shop cookies and handmade goods</Link>
+          Your cart is empty. <Link href="/shop">Shop cookies</Link>
         </p>
       ) : (
         <div className="mt-8 space-y-6">

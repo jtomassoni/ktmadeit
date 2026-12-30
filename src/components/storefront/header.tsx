@@ -8,8 +8,6 @@ import { useCart } from "@/components/storefront/cart-provider";
 
 const links = [
   { href: "/shop", label: "Shop" },
-  { href: "/shop/cookies", label: "Cookies" },
-  { href: "/shop/woodworking", label: "Handmade Goods" },
   { href: "/markets", label: "Find Us" },
   { href: "/about", label: "Our Story" },
 ];

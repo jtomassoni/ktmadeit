@@ -19,10 +19,10 @@ test("missing pages show a clean 404 with home and search", async ({ page }) => 
   await expect(page.getByRole("link", { name: "Back to the homepage" })).toBeVisible();
   await expect(page.getByRole("searchbox", { name: "Search the shop" })).toBeVisible();
 
-  await page.getByRole("searchbox", { name: "Search the shop" }).fill("spatula");
+  await page.getByRole("searchbox", { name: "Search the shop" }).fill("snickerdoodle");
   await page.getByRole("button", { name: "Search" }).click();
-  await expect(page).toHaveURL(/\/shop\?q=spatula/);
-  await expect(page.getByRole("heading", { name: "Everyday spatula" })).toBeVisible();
+  await expect(page).toHaveURL(/\/shop\?q=snickerdoodle/);
+  await expect(page.getByRole("heading", { name: /Snickerdoodle/i }).first()).toBeVisible();
 
   await page.goto("/products/does-not-exist");
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();

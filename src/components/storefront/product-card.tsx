@@ -10,7 +10,7 @@ type ProductCardProps = {
   priceCents: number;
   inventoryQuantity: number;
   reservedQuantity: number;
-  fulfillmentTypes: string[];
+  fulfillmentTypes?: string[];
   imageUrl?: string | null;
   imageAlt?: string | null;
 };
@@ -18,9 +18,7 @@ type ProductCardProps = {
 export function ProductCard(props: ProductCardProps) {
   const available = availableQuantity(props);
   const image = resolvePublicImage(props.imageUrl);
-  const fulfillment = props.fulfillmentTypes.includes("LOCAL_DELIVERY")
-    ? "Local delivery"
-    : "Ships in the US";
+  const fulfillment = "Local delivery";
 
   return (
     <article className="flex flex-col gap-3">

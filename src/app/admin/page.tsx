@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, ne } from "drizzle-orm";
 import { db } from "@/db";
-import { orders, products } from "@/db/schema";
+import { categories, orders, products } from "@/db/schema";
+import { COOKIE_CATEGORY_SLUG } from "@/lib/products/queries";
 import { requireAdmin } from "@/lib/auth/session";
 import { formatUsd } from "@/lib/money";
 import { getBusinessSettings } from "@/lib/settings";
@@ -14,7 +15,15 @@ export default async function AdminHomePage() {
     .from(orders)
     .where(eq(orders.status, "PAID"))
     .orderBy(desc(orders.createdAt));
-  const lowStock = await db.select().from(products);
+  const lowStock = (
+    await db
+      .select({ product: products })
+      .from(products)
+      .innerJoin(categories, eq(products.categoryId, categories.id))
+      .where(
+        and(eq(categories.slug, COOKIE_CATEGORY_SLUG), ne(products.status, "ARCHIVED")),
+      )
+  ).map((row) => row.product);
   const revenue = paidOrders.reduce((sum, order) => sum + order.totalCents, 0);
 
   return (

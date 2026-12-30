@@ -23,13 +23,10 @@ export default async function AboutPage() {
       )}
       <p>Who made those cookies?</p>
       <p>Katie did.</p>
+      <p>That&apos;s the whole story behind the name.</p>
       <p>
-        That&apos;s the whole story behind the name. The wooden spatulas take a
-        little more explaining.
-      </p>
-      <p>
-        Katie bakes the cookies and makes the wooden kitchen goods. The shop is
-        small, local, and still getting started in Denver.
+        Katie bakes the cookies. The shop is small, local, and still getting
+        started in Denver.
       </p>
     </SimplePage>
   );

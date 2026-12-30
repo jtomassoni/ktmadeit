@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
-import { inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
-import { products } from "@/db/schema";
+import { categories, products } from "@/db/schema";
+import { COOKIE_CATEGORY_SLUG } from "@/lib/products/queries";
 
 export async function POST(request: Request) {
   const body = (await request.json()) as {
@@ -18,6 +19,13 @@ export async function POST(request: Request) {
       fulfillmentTypes: products.fulfillmentTypes,
     })
     .from(products)
-    .where(inArray(products.id, ids));
+    .innerJoin(categories, eq(products.categoryId, categories.id))
+    .where(
+      and(
+        inArray(products.id, ids),
+        eq(products.status, "PUBLISHED"),
+        eq(categories.slug, COOKIE_CATEGORY_SLUG),
+      ),
+    );
   return NextResponse.json({ products: rows });
 }

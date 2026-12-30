@@ -33,7 +33,6 @@ export default async function OrderConfirmationPage({
             <p>{group.instructions || "Pickup at the selected craft fair."}</p>
           ) : null}
           {group.type === "LOCAL_DELIVERY" ? <p>Cookie delivery to the address you entered.</p> : null}
-          {group.type === "SHIPPING" ? <p>Wooden goods will ship to the address you entered.</p> : null}
         </div>
       ))}
       {params.local ? (

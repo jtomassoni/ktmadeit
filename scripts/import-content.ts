@@ -9,7 +9,6 @@ import { blogPosts } from "../src/db/schema";
 const files = [
   "meet-katie-did-denver.md",
   "how-many-cookies-for-a-party.md",
-  "measure-phone-ipad-wooden-recipe-stand.md",
 ];
 
 function parseFrontmatter(raw: string) {
@@ -34,7 +33,18 @@ async function main() {
       .where(eq(blogPosts.importKey, data.slug))
       .limit(1);
     if (existing[0]) {
-      console.log(`Skipping existing article ${data.slug}`);
+      await db
+        .update(blogPosts)
+        .set({
+          title: data.title,
+          excerpt: data.excerpt,
+          content: `<p>${content.replaceAll("\n\n", "</p><p>")}</p>`,
+          seoTitle: data.title,
+          seoDescription: data.description,
+          updatedAt: new Date(),
+        })
+        .where(eq(blogPosts.importKey, data.slug));
+      console.log(`Updated existing article ${data.slug}`);
       continue;
     }
     await db.insert(blogPosts).values({

@@ -1,12 +1,20 @@
 import Link from "next/link";
+import { and, eq, ne } from "drizzle-orm";
 import { db } from "@/db";
-import { products } from "@/db/schema";
+import { categories, products } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth/session";
 import { formatUsd } from "@/lib/money";
+import { COOKIE_CATEGORY_SLUG } from "@/lib/products/queries";
 
 export default async function AdminProductsPage() {
   await requireAdmin();
-  const rows = await db.select().from(products);
+  const rows = await db
+    .select({ product: products })
+    .from(products)
+    .innerJoin(categories, eq(products.categoryId, categories.id))
+    .where(
+      and(eq(categories.slug, COOKIE_CATEGORY_SLUG), ne(products.status, "ARCHIVED")),
+    );
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
@@ -17,7 +25,7 @@ export default async function AdminProductsPage() {
         </Link>
       </div>
       <div className="mt-6 space-y-3">
-        {rows.map((product) => (
+        {rows.map(({ product }) => (
           <Link
             key={product.id}
             href={`/admin/products/${product.id}`}

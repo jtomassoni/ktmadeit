@@ -23,4 +23,4 @@ If cookies are one dessert among several, two cookies per person is a reasonable
 
 A dozen is enough for a small gathering. Two dozen is safer for a mixed dessert table. If you are bringing more than one flavor, split the total rather than doubling it.
 
-For Denver delivery details, see the cookie delivery page. For a simple host gift, a dozen plus a wooden spatula is a practical pair.
+For Denver delivery details, see the cookie delivery page. A dozen is a simple host gift.

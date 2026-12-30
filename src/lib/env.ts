@@ -13,7 +13,7 @@ const envSchema = z.object({
   BUSINESS_TIMEZONE: z.string().default("America/Denver"),
   BUSINESS_LAUNCH_DATE: optionalString,
   INITIAL_BUSINESS_MODE: z
-    .enum(["PRELAUNCH", "OPEN", "COOKIES_PAUSED", "WOODSHOP_PAUSED", "VACATION"])
+    .enum(["PRELAUNCH", "OPEN", "COOKIES_PAUSED", "VACATION"])
     .default("PRELAUNCH"),
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
   DATABASE_URL_UNPOOLED: optionalString,

@@ -54,7 +54,7 @@ export default async function ProductPage({
       </div>
       <div>
         <p className="text-sm text-espresso/70">
-          {product.category.slug === "cookies" ? "Baked by Katie" : "Made by Katie"}
+          Baked by Katie
         </p>
         <h1 className="mt-2 font-heading text-4xl">{product.name}</h1>
         <p className="mt-3 text-xl">{formatUsd(product.priceCents)}</p>
@@ -78,8 +78,6 @@ export default async function ProductPage({
           <p>{product.fullDescription}</p>
           {attributes.ingredients ? <p>Ingredients: {attributes.ingredients}</p> : null}
           {attributes.allergens ? <p>Allergens: {attributes.allergens}</p> : null}
-          {attributes.woodSpecies ? <p>Wood: {attributes.woodSpecies}</p> : null}
-          {attributes.dimensions ? <p>Dimensions: {attributes.dimensions}</p> : null}
         </div>
       </div>
     </div>

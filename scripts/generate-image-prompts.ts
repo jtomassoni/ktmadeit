@@ -28,7 +28,7 @@ async function main() {
     "",
     "## Master ChatGPT photography instructions",
     "",
-    "Inspect any uploaded reference photographs first. Identify visible product characteristics and decide which photograph represents each product. Preserve the actual product appearance, including shape, color, thickness, toppings, texture, wood grain, construction, proportions, quantity, and packaging. Maintain a consistent editorial direction: soft natural daylight, neutral white balance, cream textiles, natural wood, muted forest green and terracotta accents, realistic contact shadows, and believable domestic or workshop settings. Generate one photograph at a time. Do not invent features hidden from view. If a required reference photograph is missing, say so and stop. Never create fictional photographs of Katie, James, customers, or craft fair attendance. Never imply that a generated kitchen or shop is the business's actual production facility.",
+    "Inspect any uploaded reference photographs first. Identify visible product characteristics and decide which photograph represents each product. Preserve the actual product appearance, including shape, color, thickness, toppings, texture, proportions, quantity, and packaging. Maintain a consistent editorial direction: soft natural daylight, neutral white balance, cream textiles, natural wood, muted forest green and terracotta accents, realistic contact shadows, and believable domestic settings. Generate one photograph at a time. Do not invent features hidden from view. If a required reference photograph is missing, say so and stop. Never create fictional photographs of Katie, James, customers, or craft fair attendance. Never imply that a generated kitchen is the business's actual production facility.",
     "",
     "## Individual prompts",
     "",
@@ -63,7 +63,6 @@ async function main() {
   prompts.push("- Katie's portrait: real photograph only");
   prompts.push("- James's portrait: real photograph only");
   prompts.push("- Katie preparing cookies: real photograph only");
-  prompts.push("- James working in the woodshop: real photograph only");
   prompts.push("- Actual craft fair booth: real photograph only");
   prompts.push("- Actual packaging: real photograph only");
   prompts.push("- Actual product quantity: real photograph only");
@@ -71,7 +70,7 @@ async function main() {
   prompts.push("");
   prompts.push("## Stock photography notes");
   prompts.push("");
-  prompts.push("Search terms: editorial bakery counter morning light; hardwood workbench hand tools; parchment baking tray; outdoor market canvas tents; kraft paper gift wrap.");
+  prompts.push("Search terms: editorial bakery counter morning light; parchment baking tray; outdoor market canvas tents; kraft paper gift wrap.");
   prompts.push("Record photographer, source URL, license, download date, and commercial usage permissions. Do not download arbitrary search-result images.");
 
   await mkdir(path.join(process.cwd(), "docs"), { recursive: true });

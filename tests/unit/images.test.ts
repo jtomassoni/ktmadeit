@@ -22,27 +22,6 @@ describe("image assets", () => {
   it("maps catalog products to the generated product photos", () => {
     expect(
       catalogProductImagePath({
-        sku: "WD-SPAT1",
-        slug: "everyday-spatula",
-        categorySlug: "woodworking",
-      }),
-    ).toBe("/images/editorial/lifestyle-spatula.webp");
-    expect(
-      catalogProductImagePath({
-        sku: "WD-PHONE1",
-        slug: "phone-stand",
-        categorySlug: "woodworking",
-      }),
-    ).toBe("/images/editorial/lifestyle-phone-stand.webp");
-    expect(
-      catalogProductImagePath({
-        sku: "WD-TAB1",
-        slug: "tablet-recipe-stand",
-        categorySlug: "woodworking",
-      }),
-    ).toBe("/images/editorial/lifestyle-tablet-stand.webp");
-    expect(
-      catalogProductImagePath({
         sku: "CK-CHIP12",
         slug: "chocolate-chip-dozen",
         categorySlug: "cookies",

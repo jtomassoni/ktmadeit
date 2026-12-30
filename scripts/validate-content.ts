@@ -7,7 +7,6 @@ async function main() {
   const files = [
     "meet-katie-did-denver.md",
     "how-many-cookies-for-a-party.md",
-    "measure-phone-ipad-wooden-recipe-stand.md",
   ];
   for (const file of files) {
     const raw = await readFile(path.join(process.cwd(), "content/articles", file), "utf8");

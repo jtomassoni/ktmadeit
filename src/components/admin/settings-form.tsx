@@ -34,7 +34,6 @@ export function SettingsForm({ settings }: { settings: BusinessSettings }) {
         <option value="PRELAUNCH">Prelaunch</option>
         <option value="OPEN">Open</option>
         <option value="COOKIES_PAUSED">Cookies paused</option>
-        <option value="WOODSHOP_PAUSED">Woodshop paused</option>
         <option value="VACATION">Vacation</option>
       </select>
       <Input name="announcement" defaultValue={settings.homepage.announcement} placeholder="Announcement" />

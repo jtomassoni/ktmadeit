@@ -8,7 +8,7 @@ export function StorefrontFooter() {
         <div>
           <Wordmark />
           <p className="mt-3 text-sm text-espresso/70">
-            Fresh cookies and useful things made in Denver.
+            Fresh cookies made in Denver.
           </p>
         </div>
         <div className="flex flex-col gap-2 text-sm">
@@ -19,7 +19,6 @@ export function StorefrontFooter() {
         </div>
         <div className="flex flex-col gap-2 text-sm">
           <Link href="/delivery">Delivery</Link>
-          <Link href="/shipping">Shipping</Link>
           <Link href="/faq">FAQ</Link>
           <Link href="/contact">Contact</Link>
         </div>

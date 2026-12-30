@@ -2,13 +2,14 @@ import { requireAdmin } from "@/lib/auth/session";
 import { ProductEditor } from "@/components/admin/product-editor";
 import { db } from "@/db";
 import { categories, makers } from "@/db/schema";
-import { ensureShopFoundation } from "@/lib/products/queries";
+import { eq } from "drizzle-orm";
+import { COOKIE_CATEGORY_SLUG, ensureShopFoundation } from "@/lib/products/queries";
 
 export default async function NewProductPage() {
   await requireAdmin();
   await ensureShopFoundation();
   const [categoryRows, makerRows] = await Promise.all([
-    db.select().from(categories),
+    db.select().from(categories).where(eq(categories.slug, COOKIE_CATEGORY_SLUG)),
     db.select().from(makers),
   ]);
   return (

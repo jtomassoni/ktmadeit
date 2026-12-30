@@ -5,11 +5,11 @@ import {
   productMatchesQuery,
 } from "@/lib/search";
 
-const spatula = {
-  name: "Everyday spatula",
-  shortDescription: "A useful kitchen spatula.",
-  fullDescription: "Handmade in the woodshop.",
-  category: { name: "Handmade Goods", slug: "woodworking" },
+const cookie = {
+  name: "Chocolate chip dozen",
+  shortDescription: "A dozen chocolate chip cookies.",
+  fullDescription: "Baked in Katie's kitchen.",
+  category: { name: "Cookies", slug: "cookies" },
   maker: { name: "Katie" },
 };
 
@@ -19,10 +19,10 @@ describe("search", () => {
   });
 
   it("matches products by name, category, or maker", () => {
-    expect(productMatchesQuery(spatula, "spatula")).toBe(true);
-    expect(productMatchesQuery(spatula, "woodworking")).toBe(true);
-    expect(productMatchesQuery(spatula, "katie")).toBe(true);
-    expect(productMatchesQuery(spatula, "cookie")).toBe(false);
+    expect(productMatchesQuery(cookie, "chocolate")).toBe(true);
+    expect(productMatchesQuery(cookie, "cookies")).toBe(true);
+    expect(productMatchesQuery(cookie, "katie")).toBe(true);
+    expect(productMatchesQuery(cookie, "spatula")).toBe(false);
   });
 
   it("matches journal articles by title or excerpt", () => {

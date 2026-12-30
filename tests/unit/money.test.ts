@@ -24,7 +24,7 @@ describe("operating modes", () => {
   it("blocks checkout in prelaunch", () => {
     expect(checkoutEnabled("PRELAUNCH")).toBe(false);
     expect(canPurchaseCategory("COOKIES_PAUSED", "cookies")).toBe(false);
-    expect(canPurchaseCategory("COOKIES_PAUSED", "woodworking")).toBe(true);
+    expect(canPurchaseCategory("OPEN", "cookies")).toBe(true);
   });
 });
 

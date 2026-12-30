@@ -1,12 +1,11 @@
 import { NextResponse } from "next/server";
 import { db } from "@/db";
-import { categories, products } from "@/db/schema";
+import { products } from "@/db/schema";
 import { requireAdminApi } from "@/lib/auth/session";
 import { createId, createSku, slugify } from "@/lib/ids";
 import { dollarsToCents } from "@/lib/money";
-import { ensureShopFoundation } from "@/lib/products/queries";
+import { COOKIE_CATEGORY_ID, ensureShopFoundation } from "@/lib/products/queries";
 import { saveUpload } from "@/lib/uploads";
-import { eq } from "drizzle-orm";
 import { productImages } from "@/db/schema";
 
 export async function POST(request: Request) {
@@ -16,9 +15,7 @@ export async function POST(request: Request) {
   await ensureShopFoundation();
   const form = await request.formData();
   const name = String(form.get("name") || "");
-  const categoryId = String(form.get("categoryId") || "");
   const makerId = String(form.get("makerId") || "");
-  const [category] = await db.select().from(categories).where(eq(categories.id, categoryId)).limit(1);
   const id = createId("prd");
   const publish = form.get("publish") === "on";
 
@@ -26,15 +23,14 @@ export async function POST(request: Request) {
     id,
     name,
     slug: slugify(name),
-    sku: createSku(category?.slug === "cookies" ? "CK" : "WD"),
+    sku: createSku("CK"),
     shortDescription: String(form.get("shortDescription") || ""),
     fullDescription: String(form.get("shortDescription") || ""),
     makerId,
-    categoryId,
+    categoryId: COOKIE_CATEGORY_ID,
     priceCents: dollarsToCents(String(form.get("price") || "0")),
     inventoryQuantity: Number(form.get("inventoryQuantity") || 0),
-    fulfillmentTypes:
-      category?.slug === "cookies" ? ["LOCAL_DELIVERY", "MARKET"] : ["SHIPPING", "MARKET"],
+    fulfillmentTypes: ["LOCAL_DELIVERY", "MARKET"],
     status: publish ? "PUBLISHED" : "DRAFT",
     publishedAt: publish ? new Date() : null,
   });

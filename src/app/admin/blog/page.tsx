@@ -1,11 +1,12 @@
 import Link from "next/link";
+import { ne } from "drizzle-orm";
 import { db } from "@/db";
 import { blogPosts } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth/session";
 
 export default async function AdminBlogPage() {
   await requireAdmin();
-  const posts = await db.select().from(blogPosts);
+  const posts = await db.select().from(blogPosts).where(ne(blogPosts.status, "ARCHIVED"));
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
       <h1 className="font-heading text-4xl">Blog</h1>

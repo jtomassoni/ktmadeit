@@ -7,7 +7,6 @@ export type BusinessMode =
   | "PRELAUNCH"
   | "OPEN"
   | "COOKIES_PAUSED"
-  | "WOODSHOP_PAUSED"
   | "VACATION";
 
 export type HomepageContent = {
@@ -46,7 +45,6 @@ export type BusinessSettings = {
   shipping: ShippingSettings;
   taxRateBps: number;
   cookieSalesEnabled: boolean;
-  woodshopSalesEnabled: boolean;
 };
 
 export const DEFAULT_SETTINGS: BusinessSettings = {
@@ -57,10 +55,9 @@ export const DEFAULT_SETTINGS: BusinessSettings = {
   social: {},
   homepage: {
     announcement: "",
-    heroSupport:
-      "Fresh cookies, handmade goods, and a few other things we thought you'd like.",
+    heroSupport: "Fresh cookies from Katie's kitchen in Denver.",
     meetKatie:
-      "Katie bakes the cookies and makes the wooden goods. The name is the short version of the story.",
+      "Katie bakes the cookies. The name is the short version of the story.",
     meetKatiePhotoUrl: "",
     featuredProductIds: [],
   },
@@ -81,7 +78,6 @@ export const DEFAULT_SETTINGS: BusinessSettings = {
   },
   taxRateBps: 0,
   cookieSalesEnabled: true,
-  woodshopSalesEnabled: true,
 };
 
 export async function getSetting<T>(key: string, fallback: T): Promise<T> {
@@ -102,12 +98,45 @@ export async function setSetting(key: string, value: unknown) {
     });
 }
 
+function cookiesOnlyCopy(value: string | undefined, fallback: string) {
+  if (!value) return fallback;
+  return /wood|handmade goods|woodshop/i.test(value) ? fallback : value;
+}
+
+function normalizeMode(mode: string | undefined): BusinessMode {
+  if (mode === "WOODSHOP_PAUSED") return "OPEN";
+  if (
+    mode === "PRELAUNCH" ||
+    mode === "OPEN" ||
+    mode === "COOKIES_PAUSED" ||
+    mode === "VACATION"
+  ) {
+    return mode;
+  }
+  return DEFAULT_SETTINGS.mode;
+}
+
 export async function getBusinessSettings(): Promise<BusinessSettings> {
-  const stored = await getSetting<Partial<BusinessSettings>>("business", {});
+  const stored = await getSetting<Partial<BusinessSettings> & { mode?: string }>(
+    "business",
+    {},
+  );
   return {
     ...DEFAULT_SETTINGS,
     ...stored,
-    homepage: { ...DEFAULT_SETTINGS.homepage, ...stored.homepage },
+    mode: normalizeMode(stored.mode),
+    homepage: {
+      ...DEFAULT_SETTINGS.homepage,
+      ...stored.homepage,
+      heroSupport: cookiesOnlyCopy(
+        stored.homepage?.heroSupport,
+        DEFAULT_SETTINGS.homepage.heroSupport,
+      ),
+      meetKatie: cookiesOnlyCopy(
+        stored.homepage?.meetKatie,
+        DEFAULT_SETTINGS.homepage.meetKatie,
+      ),
+    },
     delivery: { ...DEFAULT_SETTINGS.delivery, ...stored.delivery },
     shipping: { ...DEFAULT_SETTINGS.shipping, ...stored.shipping },
     social: { ...DEFAULT_SETTINGS.social, ...stored.social },
@@ -119,8 +148,8 @@ export function canPurchaseCategory(
   categorySlug: string,
 ): boolean {
   if (mode === "PRELAUNCH" || mode === "VACATION") return false;
-  if (mode === "COOKIES_PAUSED" && categorySlug === "cookies") return false;
-  if (mode === "WOODSHOP_PAUSED" && categorySlug === "woodworking") return false;
+  if (categorySlug !== "cookies") return false;
+  if (mode === "COOKIES_PAUSED") return false;
   return true;
 }
 

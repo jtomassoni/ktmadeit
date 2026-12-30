@@ -49,17 +49,6 @@ export function catalogProductImagePath(product: {
     `/images/products/${slug}.webp`,
   ].filter((candidate): candidate is string => Boolean(candidate));
 
-  if (slug.includes("spatula")) {
-    candidates.push(
-      "/images/editorial/lifestyle-spatula.webp",
-      "/images/placeholders/product-clean-template.webp",
-    );
-  } else if (slug.includes("phone")) {
-    candidates.push("/images/editorial/lifestyle-phone-stand.webp");
-  } else if (slug.includes("tablet")) {
-    candidates.push("/images/editorial/lifestyle-tablet-stand.webp");
-  }
-
   for (const candidate of candidates) {
     if (resolvePublicImage(candidate)) return candidate;
   }

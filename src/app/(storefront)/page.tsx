@@ -35,7 +35,6 @@ export default async function HomePage() {
 
   const hero = resolvePublicImage("/images/homepage/home-counter-wide.webp");
   const cookiesCat = resolvePublicImage("/images/categories/category-cookies.webp");
-  const woodCat = resolvePublicImage("/images/categories/category-woodshop.webp");
   const katiePhoto = resolveMeetKatiePhoto(settings.homepage.meetKatiePhotoUrl);
   const canShop = checkoutEnabled(settings.mode);
 
@@ -62,10 +61,10 @@ export default async function HomePage() {
               {canShop ? "Shop Cookies" : "See the cookies"}
             </Link>
             <Link
-              href="/shop/woodworking"
+              href="/markets"
               className="inline-flex h-11 items-center border border-forest px-5"
             >
-              Shop Handmade Goods
+              Find us
             </Link>
           </div>
         </div>
@@ -81,24 +80,15 @@ export default async function HomePage() {
         )}
       </section>
 
-      <section className="mx-auto grid max-w-6xl gap-6 px-4 pb-16 md:grid-cols-2">
+      <section className="mx-auto max-w-6xl px-4 pb-16">
         <Link href="/shop/cookies" className="block">
           {cookiesCat ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={cookiesCat} alt="Freshly baked cookies" className="aspect-[3/2] w-full object-cover" />
+            <img src={cookiesCat} alt="Freshly baked cookies" className="aspect-[3/2] w-full object-cover md:aspect-[21/9]" />
           ) : (
             <PhotoFallback label="Freshly Baked" ratio="landscape" />
           )}
           <h2 className="mt-4 font-heading text-3xl">Freshly Baked</h2>
-        </Link>
-        <Link href="/shop/woodworking" className="block">
-          {woodCat ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={woodCat} alt="Woodshop goods" className="aspect-[3/2] w-full object-cover" />
-          ) : (
-            <PhotoFallback label="From the Woodshop" ratio="landscape" />
-          )}
-          <h2 className="mt-4 font-heading text-3xl">From the Woodshop</h2>
         </Link>
       </section>
 
@@ -184,7 +174,7 @@ export default async function HomePage() {
         <div className="mx-auto max-w-6xl px-4 py-16">
           <h2 className="font-heading text-3xl">A note now and then</h2>
           <p className="mt-3 max-w-xl text-espresso/80">
-            Occasional news about cookies, markets, and new things from the woodshop.
+            Occasional news about cookies and upcoming markets.
           </p>
           <NewsletterForm />
         </div>

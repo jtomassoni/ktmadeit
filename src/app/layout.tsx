@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     template: "%s · Katie Did",
   },
   description:
-    "Fresh cookies and handmade goods from Denver. Who made that? Katie Did.",
+    "Fresh cookies from Denver. Who made that? Katie Did.",
 };
 
 export const instant = false;

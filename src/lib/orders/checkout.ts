@@ -13,13 +13,9 @@ import { createId, createOrderNumber } from "@/lib/ids";
 import { createSecureToken, hashToken } from "@/lib/crypto";
 import { env, hasStripe } from "@/lib/env";
 import { reserveInventory } from "@/lib/inventory";
-import {
-  calculateDeliveryFee,
-  calculateShippingFee,
-  isDeliverableZip,
-  isUsState,
-} from "@/lib/fulfillment";
+import { calculateDeliveryFee, isDeliverableZip } from "@/lib/fulfillment";
 import { getPickupMarket, marketPickupSnapshot } from "@/lib/markets";
+import { COOKIE_CATEGORY_SLUG } from "@/lib/products/queries";
 import {
   canPurchaseCategory,
   checkoutEnabled,
@@ -27,7 +23,6 @@ import {
 } from "@/lib/settings";
 
 export type CookieFulfillment = "LOCAL_DELIVERY" | "MARKET";
-export type WoodFulfillment = "SHIPPING" | "MARKET";
 
 export type CheckoutInput = {
   email: string;
@@ -36,16 +31,9 @@ export type CheckoutInput = {
   notes?: string;
   giftMessage?: string;
   cookieFulfillment?: CookieFulfillment;
-  woodFulfillment?: WoodFulfillment;
   pickupMarketId?: string;
   deliveryZip?: string;
   deliveryAddress?: string;
-  shippingAddress?: {
-    line1: string;
-    city: string;
-    state: string;
-    postalCode: string;
-  };
 };
 
 export async function createCheckout(input: CheckoutInput) {
@@ -71,28 +59,23 @@ export async function createCheckout(input: CheckoutInput) {
 
   let merchandiseCents = 0;
   let needsDelivery = false;
-  let needsShipping = false;
   let needsMarketPickup = false;
   const cookieFulfillment = input.cookieFulfillment || "LOCAL_DELIVERY";
-  const woodFulfillment = input.woodFulfillment || "SHIPPING";
 
   for (const item of input.items) {
     const row = productRows.find((entry) => entry.product.id === item.productId);
     if (!row || row.product.status !== "PUBLISHED") {
       throw new Error("A product in your cart is no longer available.");
     }
+    if (row.category.slug !== COOKIE_CATEGORY_SLUG) {
+      throw new Error("A product in your cart is no longer available.");
+    }
     if (!canPurchaseCategory(settings.mode, row.category.slug)) {
       throw new Error(`${row.product.name} cannot be purchased right now.`);
     }
     merchandiseCents += row.product.priceCents * item.quantity;
-    if (row.product.fulfillmentTypes.includes("LOCAL_DELIVERY")) {
-      if (cookieFulfillment === "MARKET") needsMarketPickup = true;
-      else needsDelivery = true;
-    }
-    if (row.product.fulfillmentTypes.includes("SHIPPING")) {
-      if (woodFulfillment === "MARKET") needsMarketPickup = true;
-      else needsShipping = true;
-    }
+    if (cookieFulfillment === "MARKET") needsMarketPickup = true;
+    else needsDelivery = true;
   }
 
   if (needsDelivery) {
@@ -101,13 +84,6 @@ export async function createCheckout(input: CheckoutInput) {
     }
     if (merchandiseCents < settings.delivery.minimumOrderCents) {
       throw new Error("This order is below the delivery minimum.");
-    }
-  }
-
-  if (needsShipping) {
-    const address = input.shippingAddress;
-    if (!address?.line1 || !address.city || !address.postalCode || !isUsState(address.state || "")) {
-      throw new Error("Enter a complete US shipping address.");
     }
   }
 
@@ -125,15 +101,8 @@ export async function createCheckout(input: CheckoutInput) {
         freeThreshold: settings.delivery.freeDeliveryThresholdCents,
       })
     : 0;
-  const shippingCents = needsShipping
-    ? calculateShippingFee({
-        merchandiseCents,
-        flatRateCents: settings.shipping.flatRateCents,
-        freeThreshold: settings.shipping.freeShippingThresholdCents,
-      })
-    : 0;
   const taxCents = Math.round((merchandiseCents * settings.taxRateBps) / 10000);
-  const totalCents = merchandiseCents + deliveryCents + shippingCents + taxCents;
+  const totalCents = merchandiseCents + deliveryCents + taxCents;
 
   const statusToken = createSecureToken();
   const orderId = createId("ord");
@@ -156,7 +125,7 @@ export async function createCheckout(input: CheckoutInput) {
     customerId: customer?.id,
     email: input.email.toLowerCase(),
     merchandiseCents,
-    shippingCents,
+    shippingCents: 0,
     deliveryCents,
     taxCents,
     totalCents,
@@ -191,19 +160,6 @@ export async function createCheckout(input: CheckoutInput) {
       postalCode: input.deliveryZip,
       addressLine1: input.deliveryAddress,
       feeCents: deliveryCents,
-    });
-  }
-  if (needsShipping) {
-    await db.insert(fulfillmentGroups).values({
-      id: createId("ful"),
-      orderId,
-      type: "SHIPPING",
-      recipientName: input.name,
-      addressLine1: input.shippingAddress?.line1,
-      city: input.shippingAddress?.city,
-      state: input.shippingAddress?.state?.toUpperCase(),
-      postalCode: input.shippingAddress?.postalCode,
-      feeCents: shippingCents,
     });
   }
   if (pickupMarket) {

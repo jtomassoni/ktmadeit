@@ -23,7 +23,7 @@ export default function ShopPage({
     <div className="mx-auto max-w-6xl px-4 py-12">
       <h1 className="font-heading text-4xl">Shop</h1>
       <p className="mt-3 max-w-2xl text-espresso/80">
-        Cookies from Katie&apos;s kitchen and handmade wooden goods.
+        Cookies from Katie&apos;s kitchen.
       </p>
       <Suspense fallback={<p className="mt-8">Loading the shop…</p>}>
         <ShopResults searchParams={searchParams} />

@@ -1,6 +1,8 @@
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import {
+  blogPosts,
+  blogTopics,
   categories,
   makers,
   productImages,
@@ -8,6 +10,11 @@ import {
   productVariants,
 } from "@/db/schema";
 import { catalogProductImagePath } from "@/lib/images";
+
+export const COOKIE_CATEGORY_SLUG = "cookies";
+export const COOKIE_CATEGORY_ID = "cat_cookies";
+const WOOD_CATEGORY_ID = "cat_wood";
+const WOOD_ARTICLE_SLUG = "measure-phone-ipad-wooden-recipe-stand";
 
 type ProductImageRow = typeof productImages.$inferSelect;
 
@@ -51,6 +58,7 @@ function withCatalogImages<
 }
 
 export async function getPublishedProducts(categorySlug?: string) {
+  await ensureShopFoundation();
   const rows = await db
     .select({
       product: products,
@@ -61,9 +69,11 @@ export async function getPublishedProducts(categorySlug?: string) {
     .innerJoin(categories, eq(products.categoryId, categories.id))
     .innerJoin(makers, eq(products.makerId, makers.id))
     .where(
-      categorySlug
-        ? and(eq(products.status, "PUBLISHED"), eq(categories.slug, categorySlug))
-        : eq(products.status, "PUBLISHED"),
+      and(
+        eq(products.status, "PUBLISHED"),
+        eq(categories.slug, COOKIE_CATEGORY_SLUG),
+        categorySlug ? eq(categories.slug, categorySlug) : undefined,
+      ),
     )
     .orderBy(desc(products.featured), asc(products.name));
 
@@ -87,6 +97,7 @@ export async function getPublishedProducts(categorySlug?: string) {
 }
 
 export async function getProductBySlug(slug: string) {
+  await ensureShopFoundation();
   const [row] = await db
     .select({
       product: products,
@@ -99,7 +110,7 @@ export async function getProductBySlug(slug: string) {
     .where(eq(products.slug, slug))
     .limit(1);
 
-  if (!row) return null;
+  if (!row || row.category.slug !== COOKIE_CATEGORY_SLUG) return null;
 
   const [images, variants] = await Promise.all([
     db
@@ -153,32 +164,56 @@ export async function ensureShopFoundation() {
       id: "maker_katie",
       name: "Katie",
       slug: "katie",
-      role: "Founder, baker, and woodworker",
-      bio: "Katie bakes the cookies and makes the wooden goods.",
+      role: "Founder and baker",
+      bio: "Katie bakes the cookies.",
     })
     .onConflictDoNothing();
 
   await db
+    .update(makers)
+    .set({
+      role: "Founder and baker",
+      bio: "Katie bakes the cookies.",
+      updatedAt: new Date(),
+    })
+    .where(eq(makers.id, "maker_katie"));
+
+  await db
     .insert(categories)
-    .values([
-      {
-        id: "cat_cookies",
-        name: "Cookies",
-        slug: "cookies",
-        description: "Fresh cookies for local Denver delivery.",
-        fulfillmentDefault: "LOCAL_DELIVERY",
-        sortOrder: 1,
-      },
-      {
-        id: "cat_wood",
-        name: "Handmade Goods",
-        slug: "woodworking",
-        description: "Wooden kitchen goods made in Denver.",
-        fulfillmentDefault: "SHIPPING",
-        sortOrder: 2,
-      },
-    ])
+    .values({
+      id: COOKIE_CATEGORY_ID,
+      name: "Cookies",
+      slug: COOKIE_CATEGORY_SLUG,
+      description: "Fresh cookies for local Denver delivery.",
+      fulfillmentDefault: "LOCAL_DELIVERY",
+      sortOrder: 1,
+    })
     .onConflictDoNothing();
+
+  await retireWoodshopCatalog();
+}
+
+export async function retireWoodshopCatalog() {
+  await db
+    .update(categories)
+    .set({ isPublished: false, updatedAt: new Date() })
+    .where(eq(categories.id, WOOD_CATEGORY_ID));
+
+  await db
+    .update(products)
+    .set({ status: "ARCHIVED", featured: false, updatedAt: new Date() })
+    .where(eq(products.categoryId, WOOD_CATEGORY_ID));
+
+  await db
+    .update(blogPosts)
+    .set({
+      status: "ARCHIVED",
+      topicId: null,
+      updatedAt: new Date(),
+    })
+    .where(eq(blogPosts.slug, WOOD_ARTICLE_SLUG));
+
+  await db.delete(blogTopics).where(eq(blogTopics.slug, "woodworking"));
 }
 
 export async function getCategories() {
@@ -186,7 +221,9 @@ export async function getCategories() {
   return db
     .select()
     .from(categories)
-    .where(eq(categories.isPublished, true))
+    .where(
+      and(eq(categories.isPublished, true), eq(categories.slug, COOKIE_CATEGORY_SLUG)),
+    )
     .orderBy(asc(categories.sortOrder));
 }
 

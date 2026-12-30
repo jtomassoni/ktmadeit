@@ -27,7 +27,6 @@ export function CheckoutForm({
   const [cookieFulfillment, setCookieFulfillment] = useState<"LOCAL_DELIVERY" | "MARKET">(
     "LOCAL_DELIVERY",
   );
-  const [woodFulfillment, setWoodFulfillment] = useState<"SHIPPING" | "MARKET">("SHIPPING");
   const [pickupMarketId, setPickupMarketId] = useState(pickupMarkets[0]?.id || "");
 
   useEffect(() => {
@@ -47,12 +46,10 @@ export function CheckoutForm({
       });
   }, [cart.items]);
 
-  const needsCookies = products.some((product) => product.fulfillmentTypes.includes("LOCAL_DELIVERY"));
-  const needsWood = products.some((product) => product.fulfillmentTypes.includes("SHIPPING"));
+  const needsCookies = products.length > 0;
   const pickupAvailable = pickupMarkets.length > 0;
   const pickupSelected =
-    pickupAvailable &&
-    ((needsCookies && cookieFulfillment === "MARKET") || (needsWood && woodFulfillment === "MARKET"));
+    pickupAvailable && needsCookies && cookieFulfillment === "MARKET";
   const selectedMarket = useMemo(
     () => pickupMarkets.find((market) => market.id === pickupMarketId) || pickupMarkets[0],
     [pickupMarketId, pickupMarkets],
@@ -70,16 +67,9 @@ export function CheckoutForm({
         email: form.get("email"),
         name: form.get("name"),
         cookieFulfillment: needsCookies ? cookieFulfillment : undefined,
-        woodFulfillment: needsWood ? woodFulfillment : undefined,
         pickupMarketId: pickupSelected ? pickupMarketId : undefined,
         deliveryZip: form.get("deliveryZip"),
         deliveryAddress: form.get("deliveryAddress"),
-        shippingAddress: {
-          line1: form.get("line1"),
-          city: form.get("city"),
-          state: form.get("state"),
-          postalCode: form.get("postalCode"),
-        },
         notes: cart.notes,
         giftMessage: cart.giftMessage,
         items: cart.items,
@@ -131,40 +121,6 @@ export function CheckoutForm({
               <div className="space-y-2 pt-2">
                 <Input name="deliveryZip" required placeholder="Delivery ZIP for cookies" />
                 <Input name="deliveryAddress" required placeholder="Delivery address" />
-              </div>
-            ) : null}
-          </fieldset>
-        ) : null}
-
-        {needsWood ? (
-          <fieldset className="space-y-2 border border-forest/10 p-4">
-            <legend className="px-1 text-sm">Wooden goods</legend>
-            <label className="flex items-start gap-2 text-sm">
-              <input
-                type="radio"
-                name="woodFulfillment"
-                checked={woodFulfillment === "SHIPPING"}
-                onChange={() => setWoodFulfillment("SHIPPING")}
-              />
-              Ship in the US
-            </label>
-            {pickupAvailable ? (
-              <label className="flex items-start gap-2 text-sm">
-                <input
-                  type="radio"
-                  name="woodFulfillment"
-                  checked={woodFulfillment === "MARKET"}
-                  onChange={() => setWoodFulfillment("MARKET")}
-                />
-                Pick up at a craft fair
-              </label>
-            ) : null}
-            {woodFulfillment === "SHIPPING" ? (
-              <div className="space-y-2 pt-2">
-                <Input name="line1" required placeholder="Shipping address" />
-                <Input name="city" required placeholder="City" />
-                <Input name="state" required placeholder="State" />
-                <Input name="postalCode" required placeholder="ZIP" />
               </div>
             ) : null}
           </fieldset>

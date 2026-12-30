@@ -15,13 +15,11 @@ These items have to be decided outside the repository. The site does not invent 
 ## Product facts
 
 - [ ] Confirm cookie names, prices, ingredients, allergens, and storage notes
-- [ ] Confirm wood species, finish, dimensions, and device fit
 - [ ] Take authentic product photos
 
 ## Operations
 
 - [ ] Choose delivery ZIP codes, fees, minimums, and windows
-- [ ] Choose shipping rates
 - [ ] Confirm tax handling
 - [ ] Write refund, privacy, and terms pages
 - [ ] Confirm contact email and social accounts
