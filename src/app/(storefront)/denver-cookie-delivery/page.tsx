@@ -12,8 +12,8 @@ export default async function DenverCookieDeliveryPage() {
   return (
     <SimplePage title="Denver cookie delivery">
       <p>
-        Katie&apos;s cookies are for local delivery around Denver. They are not
-        shipped nationwide.
+        Katie&apos;s cookies are for local delivery around Denver, or pickup at a
+        confirmed craft fair. They are not shipped nationwide.
       </p>
       <p>
         Delivery ZIP codes, fees, and windows are set by the shop and will be

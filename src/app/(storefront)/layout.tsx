@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { CartProvider } from "@/components/storefront/cart-provider";
 import { StorefrontFooter } from "@/components/storefront/footer";
 import { StorefrontHeader } from "@/components/storefront/header";
@@ -16,7 +17,9 @@ export default async function StorefrontLayout({
         announcement={settings.homepage.announcement}
         mode={settings.mode}
       />
-      <main className="flex-1">{children}</main>
+      <main className="flex-1">
+        <Suspense fallback={null}>{children}</Suspense>
+      </main>
       <StorefrontFooter />
     </CartProvider>
   );

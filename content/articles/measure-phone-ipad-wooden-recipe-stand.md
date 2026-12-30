@@ -1,7 +1,7 @@
 ---
 title: Will your phone or iPad fit a wooden recipe stand?
 slug: measure-phone-ipad-wooden-recipe-stand
-author: James
+author: Katie
 category: woodworking
 excerpt: How to measure a device with its case before you buy a stand.
 description: Measure phone or tablet thickness, groove width, and counter space before choosing a wooden recipe stand.

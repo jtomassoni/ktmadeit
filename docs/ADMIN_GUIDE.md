@@ -32,6 +32,8 @@ Open Orders to see new purchases. Tracking and refunds should be confirmed on th
 
 Open Blog, review a draft, then publish only after the facts look right.
 
-## Markets
+## Craft fairs
 
-Record cash or card sales from the Markets screen. This is a simple sales log, not a full cash register.
+Open Craft fairs to add or edit a scheduled event. Confirm a fair only after the date, venue, and hours are real. Once a fair is confirmed and still upcoming, customers can choose it as a pickup option at checkout.
+
+Record cash or card sales from the craft fair screen. This is a simple sales log, not a full cash register.

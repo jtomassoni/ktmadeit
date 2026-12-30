@@ -4,6 +4,7 @@ import { categories, products } from "@/db/schema";
 import { requireAdminApi } from "@/lib/auth/session";
 import { createId, createSku, slugify } from "@/lib/ids";
 import { dollarsToCents } from "@/lib/money";
+import { ensureShopFoundation } from "@/lib/products/queries";
 import { saveUpload } from "@/lib/uploads";
 import { eq } from "drizzle-orm";
 import { productImages } from "@/db/schema";
@@ -12,6 +13,7 @@ export async function POST(request: Request) {
   const session = await requireAdminApi();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
+  await ensureShopFoundation();
   const form = await request.formData();
   const name = String(form.get("name") || "");
   const categoryId = String(form.get("categoryId") || "");
@@ -32,7 +34,7 @@ export async function POST(request: Request) {
     priceCents: dollarsToCents(String(form.get("price") || "0")),
     inventoryQuantity: Number(form.get("inventoryQuantity") || 0),
     fulfillmentTypes:
-      category?.slug === "cookies" ? ["LOCAL_DELIVERY"] : ["SHIPPING"],
+      category?.slug === "cookies" ? ["LOCAL_DELIVERY", "MARKET"] : ["SHIPPING", "MARKET"],
     status: publish ? "PUBLISHED" : "DRAFT",
     publishedAt: publish ? new Date() : null,
   });

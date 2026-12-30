@@ -15,6 +15,7 @@ import {
   shortLinks,
   user,
 } from "../src/db/schema";
+import { eq, inArray } from "drizzle-orm";
 import { setSetting, DEFAULT_SETTINGS } from "../src/lib/settings";
 
 async function seed() {
@@ -37,17 +38,19 @@ async function seed() {
       id: "maker_katie",
       name: "Katie",
       slug: "katie",
-      role: "Founder and baker",
-      bio: "Katie bakes the cookies.",
-    },
-    {
-      id: "maker_james",
-      name: "James",
-      slug: "james",
-      role: "Woodworker and website developer",
-      bio: "James makes the wooden goods and maintains the website.",
+      role: "Founder, baker, and woodworker",
+      bio: "Katie bakes the cookies and makes the wooden goods.",
     },
   ]).onConflictDoNothing();
+
+  await db
+    .update(makers)
+    .set({
+      role: "Founder, baker, and woodworker",
+      bio: "Katie bakes the cookies and makes the wooden goods.",
+      updatedAt: new Date(),
+    })
+    .where(eq(makers.id, "maker_katie"));
 
   await db.insert(categories).values([
     {
@@ -68,17 +71,27 @@ async function seed() {
     },
   ]).onConflictDoNothing();
 
-  await db.insert(inventoryPools).values({
-    id: "pool_choc",
-    name: "Chocolate chip batch",
-    available: 48,
-    lowStockThreshold: 3,
-  }).onConflictDoNothing();
+  await db.insert(inventoryPools).values([
+    {
+      id: "pool_choc",
+      name: "Chocolate chip batch",
+      available: 48,
+      lowStockThreshold: 3,
+    },
+    {
+      id: "pool_snick",
+      name: "Snickerdoodle batch",
+      available: 48,
+      lowStockThreshold: 3,
+    },
+  ]).onConflictDoNothing();
 
   const cookieProducts = [
     ["prd_choc_single", "Chocolate chip cookie", "chocolate-chip-cookie", "CK-CHIP1", 400, 1],
     ["prd_choc_half", "Chocolate chip half dozen", "chocolate-chip-half-dozen", "CK-CHIP6", 1000, 6],
     ["prd_choc_dozen", "Chocolate chip dozen", "chocolate-chip-dozen", "CK-CHIP12", 1800, 12],
+    ["prd_snick_single", "Snickerdoodle cookie", "snickerdoodle-cookie", "CK-SNICK1", 400, 1],
+    ["prd_snick_half", "Snickerdoodle half dozen", "snickerdoodle-half-dozen", "CK-SNICK6", 1000, 6],
     ["prd_snick", "Snickerdoodle dozen", "snickerdoodle-dozen", "CK-SNICK12", 1800, 12],
   ] as const;
 
@@ -93,18 +106,83 @@ async function seed() {
       makerId: "maker_katie",
       categoryId: "cat_cookies",
       priceCents: price,
-      inventoryPoolId: id.startsWith("prd_choc") ? "pool_choc" : null,
+      inventoryPoolId: id.startsWith("prd_choc")
+        ? "pool_choc"
+        : id.startsWith("prd_snick")
+          ? "pool_snick"
+          : null,
       inventoryQuantity: 24,
       inventoryUnitsPerSale: units,
-      featured: true,
+      featured: false,
       status: "PUBLISHED",
-      fulfillmentTypes: ["LOCAL_DELIVERY"],
+      fulfillmentTypes: ["LOCAL_DELIVERY", "MARKET"],
       publishedAt: new Date(),
       attributes: {
         ingredients: "To be confirmed before launch",
         allergens: "To be confirmed before launch",
       },
     }).onConflictDoNothing();
+    await db.insert(shortLinks).values({
+      id: `lnk_${slug}`,
+      alias: slug.replaceAll("-", "").slice(0, 12),
+      kind: "PRODUCT",
+      entityId: id,
+      destinationPath: `/products/${slug}`,
+    }).onConflictDoNothing();
+  }
+
+  await db
+    .update(products)
+    .set({ inventoryPoolId: "pool_snick", updatedAt: new Date() })
+    .where(inArray(products.id, ["prd_snick", "prd_snick_single", "prd_snick_half"]));
+
+  await db
+    .update(products)
+    .set({ featured: false, updatedAt: new Date() })
+    .where(eq(products.categoryId, "cat_cookies"));
+
+  const holidayProducts = [
+    ["prd_holiday_bundle", "Holiday cookie bundle", "holiday-cookie-bundle", "CK-HOLIDAY", 1800, 1, true],
+    ["prd_gingerbread", "Gingerbread man cookie", "gingerbread-man-cookie", "CK-GBREAD", 400, 1, true],
+    ["prd_snowflake", "Snowflake cookie", "snowflake-cookie", "CK-SNOW", 400, 1, true],
+    ["prd_santa", "Santa cookie", "santa-cookie", "CK-SANTA", 400, 1, true],
+    ["prd_pink_orn", "Pink ornament cookie", "pink-ornament-cookie", "CK-PINKORN", 400, 1, false],
+    ["prd_green_orn", "Green ornament cookie", "green-ornament-cookie", "CK-GREENORN", 400, 1, false],
+  ] as const;
+
+  for (const [id, name, slug, sku, price, units, featured] of holidayProducts) {
+    await db.insert(products).values({
+      id,
+      name,
+      slug,
+      sku,
+      shortDescription: "Development sample cookie listing. Not a production claim.",
+      fullDescription: "This is demonstration data for local development.",
+      makerId: "maker_katie",
+      categoryId: "cat_cookies",
+      priceCents: price,
+      inventoryQuantity: 24,
+      inventoryUnitsPerSale: units,
+      featured,
+      status: "PUBLISHED",
+      fulfillmentTypes: ["LOCAL_DELIVERY", "MARKET"],
+      publishedAt: new Date(),
+      attributes: {
+        ingredients: "To be confirmed before launch",
+        allergens: "To be confirmed before launch",
+      },
+    }).onConflictDoUpdate({
+      target: products.id,
+      set: {
+        name,
+        slug,
+        sku,
+        featured,
+        status: "PUBLISHED",
+        fulfillmentTypes: ["LOCAL_DELIVERY", "MARKET"],
+        updatedAt: new Date(),
+      },
+    });
     await db.insert(shortLinks).values({
       id: `lnk_${slug}`,
       alias: slug.replaceAll("-", "").slice(0, 12),
@@ -131,13 +209,13 @@ async function seed() {
       sku,
       shortDescription: "Development sample woodworking listing. Dimensions to be confirmed.",
       fullDescription: "This is demonstration data for local development.",
-      makerId: "maker_james",
+      makerId: "maker_katie",
       categoryId: "cat_wood",
       priceCents: price,
       inventoryQuantity: 8,
       featured: id === "prd_spat_1" || id === "prd_tab_1",
       status: "PUBLISHED",
-      fulfillmentTypes: ["SHIPPING"],
+      fulfillmentTypes: ["SHIPPING", "MARKET"],
       publishedAt: new Date(),
       attributes: {
         woodSpecies: "To be confirmed",
@@ -146,18 +224,22 @@ async function seed() {
     }).onConflictDoNothing();
   }
 
+  await db
+    .update(products)
+    .set({ makerId: "maker_katie", updatedAt: new Date() })
+    .where(eq(products.categoryId, "cat_wood"));
+
+  await db
+    .update(makers)
+    .set({ isPublic: false, updatedAt: new Date() })
+    .where(eq(makers.id, "maker_james"));
+
   await db.insert(authors).values([
     {
       id: "author_katie",
       name: "Katie",
       slug: "katie",
-      bio: "Founder and baker.",
-    },
-    {
-      id: "author_james",
-      name: "James",
-      slug: "james",
-      bio: "Woodworker and website developer.",
+      bio: "Founder, baker, and woodworker.",
     },
     {
       id: "author_katie_did",
@@ -167,6 +249,26 @@ async function seed() {
       isBusinessByline: true,
     },
   ]).onConflictDoNothing();
+
+  await db
+    .update(authors)
+    .set({
+      bio: "Founder, baker, and woodworker.",
+      updatedAt: new Date(),
+    })
+    .where(eq(authors.id, "author_katie"));
+
+  await db
+    .update(blogPosts)
+    .set({ authorId: "author_katie", updatedAt: new Date() })
+    .where(eq(blogPosts.id, "post_stand"));
+
+  await db
+    .update(blogPosts)
+    .set({ reviewerId: null, updatedAt: new Date() })
+    .where(eq(blogPosts.reviewerId, "author_james"));
+
+  await db.delete(authors).where(eq(authors.id, "author_james"));
 
   await db.insert(blogTopics).values([
     { id: "topic_denver", name: "Denver cookies and delivery", slug: "denver-cookies" },
@@ -203,7 +305,7 @@ async function seed() {
       slug: "measure-phone-ipad-wooden-recipe-stand",
       excerpt: "How to measure a device with its case.",
       content: "<p>Measure the device with the case on, then compare that thickness to the stand groove.</p>",
-      authorId: "author_james",
+      authorId: "author_katie",
       topicId: "topic_wood",
       status: "PENDING_REVIEW",
       importKey: "measure-phone-ipad-wooden-recipe-stand",
@@ -255,7 +357,7 @@ async function seed() {
     name: "Cookie dozen",
     categoryId: "cat_cookies",
     makerId: "maker_katie",
-    defaults: { fulfillmentTypes: ["LOCAL_DELIVERY"], inventoryUnitsPerSale: 12 },
+    defaults: { fulfillmentTypes: ["LOCAL_DELIVERY", "MARKET"], inventoryUnitsPerSale: 12 },
   }).onConflictDoNothing();
 
   await setSetting("business", DEFAULT_SETTINGS);

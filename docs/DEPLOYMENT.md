@@ -18,6 +18,6 @@ Do not deploy until James authorizes it.
 3. Add Stripe test keys first, then live keys only after a successful test order.
 4. Verify the Resend sending domain.
 5. Add Blob storage.
-6. Set `CRON_SECRET`.
+6. Set `CRON_SECRET`. The production cron job calls `/api/cron` once a day.
 7. Point `ktmadeit.com` at Vercel only after the shop is ready.
 8. Keep the shop in PRELAUNCH until products, policies, and delivery ZIPs are confirmed.

@@ -17,12 +17,17 @@ import {
   calculateDeliveryFee,
   calculateShippingFee,
   isDeliverableZip,
+  isUsState,
 } from "@/lib/fulfillment";
+import { getPickupMarket, marketPickupSnapshot } from "@/lib/markets";
 import {
   canPurchaseCategory,
   checkoutEnabled,
   getBusinessSettings,
 } from "@/lib/settings";
+
+export type CookieFulfillment = "LOCAL_DELIVERY" | "MARKET";
+export type WoodFulfillment = "SHIPPING" | "MARKET";
 
 export type CheckoutInput = {
   email: string;
@@ -30,6 +35,9 @@ export type CheckoutInput = {
   items: Array<{ productId: string; variantId?: string; quantity: number }>;
   notes?: string;
   giftMessage?: string;
+  cookieFulfillment?: CookieFulfillment;
+  woodFulfillment?: WoodFulfillment;
+  pickupMarketId?: string;
   deliveryZip?: string;
   deliveryAddress?: string;
   shippingAddress?: {
@@ -64,6 +72,9 @@ export async function createCheckout(input: CheckoutInput) {
   let merchandiseCents = 0;
   let needsDelivery = false;
   let needsShipping = false;
+  let needsMarketPickup = false;
+  const cookieFulfillment = input.cookieFulfillment || "LOCAL_DELIVERY";
+  const woodFulfillment = input.woodFulfillment || "SHIPPING";
 
   for (const item of input.items) {
     const row = productRows.find((entry) => entry.product.id === item.productId);
@@ -74,8 +85,14 @@ export async function createCheckout(input: CheckoutInput) {
       throw new Error(`${row.product.name} cannot be purchased right now.`);
     }
     merchandiseCents += row.product.priceCents * item.quantity;
-    if (row.product.fulfillmentTypes.includes("LOCAL_DELIVERY")) needsDelivery = true;
-    if (row.product.fulfillmentTypes.includes("SHIPPING")) needsShipping = true;
+    if (row.product.fulfillmentTypes.includes("LOCAL_DELIVERY")) {
+      if (cookieFulfillment === "MARKET") needsMarketPickup = true;
+      else needsDelivery = true;
+    }
+    if (row.product.fulfillmentTypes.includes("SHIPPING")) {
+      if (woodFulfillment === "MARKET") needsMarketPickup = true;
+      else needsShipping = true;
+    }
   }
 
   if (needsDelivery) {
@@ -85,6 +102,20 @@ export async function createCheckout(input: CheckoutInput) {
     if (merchandiseCents < settings.delivery.minimumOrderCents) {
       throw new Error("This order is below the delivery minimum.");
     }
+  }
+
+  if (needsShipping) {
+    const address = input.shippingAddress;
+    if (!address?.line1 || !address.city || !address.postalCode || !isUsState(address.state || "")) {
+      throw new Error("Enter a complete US shipping address.");
+    }
+  }
+
+  const pickupMarket = needsMarketPickup
+    ? await getPickupMarket(String(input.pickupMarketId || ""))
+    : null;
+  if (needsMarketPickup && !pickupMarket) {
+    throw new Error("Choose a confirmed upcoming craft fair for pickup.");
   }
 
   const deliveryCents = needsDelivery
@@ -156,6 +187,7 @@ export async function createCheckout(input: CheckoutInput) {
       id: createId("ful"),
       orderId,
       type: "LOCAL_DELIVERY",
+      recipientName: input.name,
       postalCode: input.deliveryZip,
       addressLine1: input.deliveryAddress,
       feeCents: deliveryCents,
@@ -166,11 +198,28 @@ export async function createCheckout(input: CheckoutInput) {
       id: createId("ful"),
       orderId,
       type: "SHIPPING",
+      recipientName: input.name,
       addressLine1: input.shippingAddress?.line1,
       city: input.shippingAddress?.city,
-      state: input.shippingAddress?.state,
+      state: input.shippingAddress?.state?.toUpperCase(),
       postalCode: input.shippingAddress?.postalCode,
       feeCents: shippingCents,
+    });
+  }
+  if (pickupMarket) {
+    const snapshot = marketPickupSnapshot(pickupMarket);
+    await db.insert(fulfillmentGroups).values({
+      id: createId("ful"),
+      orderId,
+      type: "MARKET",
+      recipientName: input.name,
+      marketId: pickupMarket.id,
+      addressLine1: snapshot.addressLine1,
+      city: snapshot.city,
+      deliveryDate: snapshot.deliveryDate,
+      deliveryWindow: snapshot.deliveryWindow,
+      instructions: snapshot.instructions,
+      feeCents: 0,
     });
   }
 

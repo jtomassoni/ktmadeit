@@ -7,6 +7,48 @@ import {
   products,
   productVariants,
 } from "@/db/schema";
+import { catalogProductImagePath } from "@/lib/images";
+
+type ProductImageRow = typeof productImages.$inferSelect;
+
+function withCatalogImages<
+  T extends {
+    id: string;
+    sku: string;
+    slug: string;
+    name: string;
+    category: { slug: string };
+    images: ProductImageRow[];
+  },
+>(product: T): T {
+  if (product.images.length) return product;
+  const url = catalogProductImagePath({
+    sku: product.sku,
+    slug: product.slug,
+    categorySlug: product.category.slug,
+  });
+  if (!url) return product;
+
+  const now = new Date(0);
+  return {
+    ...product,
+    images: [
+      {
+        id: `fallback_${product.id}`,
+        productId: product.id,
+        url,
+        alt: product.name,
+        sortOrder: 0,
+        focalX: 50,
+        focalY: 50,
+        width: null,
+        height: null,
+        createdAt: now,
+        updatedAt: now,
+      },
+    ],
+  };
+}
 
 export async function getPublishedProducts(categorySlug?: string) {
   const rows = await db
@@ -34,12 +76,14 @@ export async function getPublishedProducts(categorySlug?: string) {
         .orderBy(asc(productImages.sortOrder))
     : [];
 
-  return rows.map((row) => ({
-    ...row.product,
-    category: row.category,
-    maker: row.maker,
-    images: images.filter((image) => image.productId === row.product.id),
-  }));
+  return rows.map((row) =>
+    withCatalogImages({
+      ...row.product,
+      category: row.category,
+      maker: row.maker,
+      images: images.filter((image) => image.productId === row.product.id),
+    }),
+  );
 }
 
 export async function getProductBySlug(slug: string) {
@@ -70,10 +114,12 @@ export async function getProductBySlug(slug: string) {
   ]);
 
   return {
-    ...row.product,
-    category: row.category,
-    maker: row.maker,
-    images,
+    ...withCatalogImages({
+      ...row.product,
+      category: row.category,
+      maker: row.maker,
+      images,
+    }),
     variants,
   };
 }
@@ -86,10 +132,57 @@ export async function getFeaturedProducts(ids: string[] = []) {
       .filter(Boolean);
     if (selected.length) return selected as typeof published;
   }
-  return published.filter((product) => product.featured).slice(0, 4);
+
+  const featured = published.filter((product) => product.featured);
+  const bundle = featured.find((product) => product.slug === "holiday-cookie-bundle");
+  const cookieRest = featured.filter(
+    (product) =>
+      product.slug !== "holiday-cookie-bundle" && product.category.slug === "cookies",
+  );
+  const otherRest = featured.filter(
+    (product) =>
+      product.slug !== "holiday-cookie-bundle" && product.category.slug !== "cookies",
+  );
+  return [...(bundle ? [bundle] : []), ...cookieRest, ...otherRest].slice(0, 4);
+}
+
+export async function ensureShopFoundation() {
+  await db
+    .insert(makers)
+    .values({
+      id: "maker_katie",
+      name: "Katie",
+      slug: "katie",
+      role: "Founder, baker, and woodworker",
+      bio: "Katie bakes the cookies and makes the wooden goods.",
+    })
+    .onConflictDoNothing();
+
+  await db
+    .insert(categories)
+    .values([
+      {
+        id: "cat_cookies",
+        name: "Cookies",
+        slug: "cookies",
+        description: "Fresh cookies for local Denver delivery.",
+        fulfillmentDefault: "LOCAL_DELIVERY",
+        sortOrder: 1,
+      },
+      {
+        id: "cat_wood",
+        name: "Handmade Goods",
+        slug: "woodworking",
+        description: "Wooden kitchen goods made in Denver.",
+        fulfillmentDefault: "SHIPPING",
+        sortOrder: 2,
+      },
+    ])
+    .onConflictDoNothing();
 }
 
 export async function getCategories() {
+  await ensureShopFoundation();
   return db
     .select()
     .from(categories)

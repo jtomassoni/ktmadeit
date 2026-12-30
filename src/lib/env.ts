@@ -73,18 +73,45 @@ const envSchema = z.object({
 
 export type AppEnv = z.infer<typeof envSchema>;
 
-function loadEnv(): AppEnv {
-  const parsed = envSchema.safeParse(process.env);
-  if (!parsed.success) {
-    const details = parsed.error.issues
-      .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
-      .join("; ");
-    throw new Error(`Invalid environment variables: ${details}`);
-  }
-  return parsed.data;
+let cachedEnv: AppEnv | null = null;
+
+function isProductionBuild() {
+  return process.env.NEXT_PHASE === "phase-production-build";
 }
 
-export const env = loadEnv();
+function loadEnv(): AppEnv {
+  const parsed = envSchema.safeParse(process.env);
+  if (parsed.success) return parsed.data;
+
+  // Next.js imports route modules while collecting build config. Production
+  // secrets are required at runtime, but a missing value should not crash
+  // `next build` before Vercel has injected environment variables.
+  if (isProductionBuild()) {
+    const fallback = envSchema.safeParse({
+      ...process.env,
+      DATABASE_URL: process.env.DATABASE_URL || "postgres://127.0.0.1:5432/ktmadeit",
+      BETTER_AUTH_SECRET:
+        process.env.BETTER_AUTH_SECRET || "build-time-placeholder-secret-32ch",
+    });
+    if (fallback.success) return fallback.data;
+  }
+
+  const details = parsed.error.issues
+    .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
+    .join("; ");
+  throw new Error(`Invalid environment variables: ${details}`);
+}
+
+function getEnv(): AppEnv {
+  if (!cachedEnv) cachedEnv = loadEnv();
+  return cachedEnv;
+}
+
+export const env = new Proxy({} as AppEnv, {
+  get(_target, property, receiver) {
+    return Reflect.get(getEnv(), property, receiver);
+  },
+});
 
 export function getAdminEmails(): string[] {
   return env.ADMIN_EMAILS.split(",")

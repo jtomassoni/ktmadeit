@@ -6,6 +6,22 @@ import { availableQuantity, getProductBySlug } from "@/lib/products/queries";
 import { resolvePublicImage } from "@/lib/images";
 import { canPurchaseCategory, getBusinessSettings } from "@/lib/settings";
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const product = await getProductBySlug(slug);
+  if (!product || product.status !== "PUBLISHED") {
+    return { title: "Product" };
+  }
+  return {
+    title: product.seoTitle || product.name,
+    description: product.seoDescription || product.shortDescription,
+  };
+}
+
 export default async function ProductPage({
   params,
 }: {
@@ -38,7 +54,7 @@ export default async function ProductPage({
       </div>
       <div>
         <p className="text-sm text-espresso/70">
-          {product.maker.name === "Katie" ? "Baked by Katie" : "Made by James"}
+          {product.category.slug === "cookies" ? "Baked by Katie" : "Made by Katie"}
         </p>
         <h1 className="mt-2 font-heading text-4xl">{product.name}</h1>
         <p className="mt-3 text-xl">{formatUsd(product.priceCents)}</p>

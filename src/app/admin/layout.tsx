@@ -7,7 +7,7 @@ const links = [
   { href: "/admin/inventory", label: "Inventory" },
   { href: "/admin/orders", label: "Orders" },
   { href: "/admin/blog", label: "Blog" },
-  { href: "/admin/markets", label: "Markets" },
+  { href: "/admin/markets", label: "Craft fairs" },
   { href: "/admin/settings", label: "Settings" },
 ];
 

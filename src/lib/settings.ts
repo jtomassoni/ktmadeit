@@ -60,7 +60,7 @@ export const DEFAULT_SETTINGS: BusinessSettings = {
     heroSupport:
       "Fresh cookies, handmade goods, and a few other things we thought you'd like.",
     meetKatie:
-      "Katie bakes the cookies. James makes the wooden goods. The name is the short version of the story.",
+      "Katie bakes the cookies and makes the wooden goods. The name is the short version of the story.",
     meetKatiePhotoUrl: "",
     featuredProductIds: [],
   },

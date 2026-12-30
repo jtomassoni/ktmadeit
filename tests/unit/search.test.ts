@@ -10,7 +10,7 @@ const spatula = {
   shortDescription: "A useful kitchen spatula.",
   fullDescription: "Handmade in the woodshop.",
   category: { name: "Handmade Goods", slug: "woodworking" },
-  maker: { name: "James" },
+  maker: { name: "Katie" },
 };
 
 describe("search", () => {
@@ -21,7 +21,7 @@ describe("search", () => {
   it("matches products by name, category, or maker", () => {
     expect(productMatchesQuery(spatula, "spatula")).toBe(true);
     expect(productMatchesQuery(spatula, "woodworking")).toBe(true);
-    expect(productMatchesQuery(spatula, "james")).toBe(true);
+    expect(productMatchesQuery(spatula, "katie")).toBe(true);
     expect(productMatchesQuery(spatula, "cookie")).toBe(false);
   });
 

@@ -24,7 +24,7 @@ async function main() {
   const prompts = [
     "# Katie Did photography prompts",
     "",
-    "Paste the opening prompt into a new ChatGPT conversation, then upload reference photographs and generate one image at a time.",
+    "Paste the opening prompt into a new ChatGPT conversation, then upload reference photographs and generate one image at a time. Skip every asset marked CODE_GENERATED. Those social images are composed by the app from product photos, the wordmark, and brand type.",
     "",
     "## Master ChatGPT photography instructions",
     "",

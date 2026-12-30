@@ -15,6 +15,7 @@ export async function POST(request: Request) {
       name: products.name,
       slug: products.slug,
       priceCents: products.priceCents,
+      fulfillmentTypes: products.fulfillmentTypes,
     })
     .from(products)
     .where(inArray(products.id, ids));

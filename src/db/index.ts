@@ -6,27 +6,48 @@ import * as schema from "./schema";
 config({ path: ".env.local" });
 config({ path: ".env" });
 
-const connectionString = process.env.DATABASE_URL;
-
-if (!connectionString) {
-  throw new Error("DATABASE_URL is required");
-}
+type PgClient = ReturnType<typeof postgres>;
+type Database = ReturnType<typeof drizzle<typeof schema>>;
 
 const globalForDb = globalThis as unknown as {
-  pgClient?: ReturnType<typeof postgres>;
+  pgClient?: PgClient;
+  drizzleDb?: Database;
 };
 
-const client =
-  globalForDb.pgClient ??
-  postgres(connectionString, {
+function getClient(): PgClient {
+  if (globalForDb.pgClient) return globalForDb.pgClient;
+
+  const connectionString = process.env.DATABASE_URL;
+  if (!connectionString) {
+    throw new Error("DATABASE_URL is required");
+  }
+
+  const client = postgres(connectionString, {
     max: 10,
     idle_timeout: 20,
     connect_timeout: 10,
   });
 
-if (process.env.NODE_ENV !== "production") {
   globalForDb.pgClient = client;
+  return client;
 }
 
-export const db = drizzle(client, { schema });
-export { client as pgClient };
+function getDb(): Database {
+  if (!globalForDb.drizzleDb) {
+    globalForDb.drizzleDb = drizzle(getClient(), { schema });
+  }
+  return globalForDb.drizzleDb;
+}
+
+function lazyExport<T extends object>(resolve: () => T): T {
+  return new Proxy({} as T, {
+    get(_target, property, receiver) {
+      const instance = resolve();
+      const value = Reflect.get(instance, property, receiver);
+      return typeof value === "function" ? value.bind(instance) : value;
+    },
+  });
+}
+
+export const db = lazyExport(getDb);
+export const pgClient = lazyExport(getClient);

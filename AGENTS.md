@@ -21,7 +21,7 @@ Shopify, Payload, Medusa, Sanity, Contentful, WordPress, Supabase, Firebase, Red
 
 - Money is stored in integer cents
 - Never trust client prices
-- Cookies are local delivery only
+- Cookies are local delivery or pickup at a confirmed craft fair; they are not shipped nationwide
 - Wooden goods can ship in the US
 - Do not invent ingredients, allergens, wood species, reviews, addresses, or event attendance
 - Checkout stays disabled in PRELAUNCH and VACATION

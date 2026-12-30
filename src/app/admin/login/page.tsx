@@ -18,7 +18,7 @@ export default function AdminLoginPage() {
     setMessage(
       error
         ? error.message || "Could not send a sign-in link."
-        : "Check the local mail outbox or the terminal for your sign-in link.",
+        : "If that email is authorized, a sign-in link is on the way.",
     );
   }
 

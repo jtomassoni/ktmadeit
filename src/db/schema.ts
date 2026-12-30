@@ -334,6 +334,7 @@ export const fulfillmentGroups = pgTable("fulfillment_groups", {
   deliveryDate: text("delivery_date"),
   deliveryWindow: text("delivery_window"),
   instructions: text("instructions"),
+  marketId: text("market_id").references(() => markets.id),
   feeCents: integer("fee_cents").notNull().default(0),
   carrier: text("carrier"),
   trackingNumber: text("tracking_number"),
@@ -445,6 +446,7 @@ export const markets = pgTable("markets", {
   featuredProductIds: jsonb("featured_product_ids").$type<string[]>().notNull().default([]),
   description: text("description").notNull().default(""),
   status: marketStatusEnum("status").notNull().default("DRAFT"),
+  offersPickup: boolean("offers_pickup").notNull().default(true),
   isDemo: boolean("is_demo").notNull().default(false),
   ...timestamps,
 });

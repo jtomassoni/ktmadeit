@@ -1,21 +1,29 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { PhotoFallback } from "@/components/storefront/photo-fallback";
 import { ProductCard } from "@/components/storefront/product-card";
 import { NewsletterForm } from "@/components/storefront/newsletter-form";
 import { getFeaturedProducts } from "@/lib/products/queries";
 import { getBusinessSettings, checkoutEnabled } from "@/lib/settings";
-import { resolvePublicImage } from "@/lib/images";
+import { resolveMeetKatiePhoto, resolvePublicImage } from "@/lib/images";
 import { db } from "@/db";
 import { blogPosts, markets } from "@/db/schema";
 import { and, asc, desc, eq, gte } from "drizzle-orm";
 
 export default async function HomePage() {
+  await connection();
   const settings = await getBusinessSettings();
   const featured = await getFeaturedProducts(settings.homepage.featuredProductIds);
   const upcomingMarkets = await db
     .select()
     .from(markets)
-    .where(and(eq(markets.status, "CONFIRMED"), gte(markets.endsAt, new Date())))
+    .where(
+      and(
+        eq(markets.status, "CONFIRMED"),
+        eq(markets.isDemo, false),
+        gte(markets.endsAt, new Date()),
+      ),
+    )
     .orderBy(asc(markets.startsAt))
     .limit(3);
   const articles = await db
@@ -28,6 +36,7 @@ export default async function HomePage() {
   const hero = resolvePublicImage("/images/homepage/home-counter-wide.webp");
   const cookiesCat = resolvePublicImage("/images/categories/category-cookies.webp");
   const woodCat = resolvePublicImage("/images/categories/category-woodshop.webp");
+  const katiePhoto = resolveMeetKatiePhoto(settings.homepage.meetKatiePhotoUrl);
   const canShop = checkoutEnabled(settings.mode);
 
   return (
@@ -123,11 +132,11 @@ export default async function HomePage() {
               Our story
             </Link>
           </div>
-          {settings.homepage.meetKatiePhotoUrl ? (
+          {katiePhoto ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={settings.homepage.meetKatiePhotoUrl}
-              alt="Katie"
+              src={katiePhoto}
+              alt="Placeholder portrait"
               className="aspect-[4/5] w-full object-cover"
             />
           ) : (

@@ -37,6 +37,7 @@ export const auth = betterAuth({
         if (!isAdminEmail(email)) {
           return;
         }
+        await ensureAdminUsers();
         await sendEmail({
           to: email,
           subject: "Your Katie Did sign-in link",
@@ -69,12 +70,15 @@ export async function ensureAdminUsers() {
       where: (fields, { eq }) => eq(fields.email, email),
     });
     if (!existing) {
-      await db.insert(schema.user).values({
-        id: crypto.randomUUID(),
-        name: email.split("@")[0] || "Admin",
-        email,
-        emailVerified: true,
-      });
+      await db
+        .insert(schema.user)
+        .values({
+          id: crypto.randomUUID(),
+          name: email.split("@")[0] || "Admin",
+          email,
+          emailVerified: true,
+        })
+        .onConflictDoNothing();
     }
   }
 }
